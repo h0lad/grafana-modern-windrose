@@ -1,0 +1,127 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "id": 1,
+      "type": "homelab-windrose-panel",
+      "title": "Beaufort 8\u201312 \u00b7 synthetic observations",
+      "datasource": {
+        "uid": "trlxrdZVk"
+      },
+      "gridPos": {
+        "h": 18,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "velocityms"
+        },
+        "overrides": []
+      },
+      "options": {
+        "extendBeaufort": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "uid": "trlxrdZVk"
+          },
+          "refId": "A",
+          "scenarioId": "csv_content",
+          "csvContent": "speed,dir\n17.2,225\n20.8,225\n24.5,250\n28.5,225\n32.7,200\n80,225\n"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "homelab-windrose-panel",
+      "title": "Beaufort maximum 10 \u00b7 synthetic observations",
+      "datasource": {
+        "uid": "trlxrdZVk"
+      },
+      "gridPos": {
+        "h": 18,
+        "w": 24,
+        "x": 0,
+        "y": 18
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "velocityms"
+        },
+        "overrides": []
+      },
+      "options": {
+        "extendBeaufort": true,
+        "beaufortMax": 10
+      },
+      "targets": [
+        {
+          "datasource": {
+            "uid": "trlxrdZVk"
+          },
+          "refId": "A",
+          "scenarioId": "csv_content",
+          "csvContent": "speed,dir\n17.2,225\n20.8,225\n24.5,250\n28.5,225\n32.7,200\n80,225\n"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "homelab-windrose-panel",
+      "title": "Beaufort 8\u201312 \u00b7 three-digit km/h \u00b7 synthetic observations",
+      "datasource": {
+        "uid": "trlxrdZVk"
+      },
+      "gridPos": {
+        "h": 18,
+        "w": 24,
+        "x": 0,
+        "y": 36
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "velocityms"
+        },
+        "overrides": []
+      },
+      "options": {
+        "extendBeaufort": true,
+        "displayUnit": "km/h"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "uid": "trlxrdZVk"
+          },
+          "refId": "A",
+          "scenarioId": "csv_content",
+          "csvContent": "speed,dir\n17.2,225\n20.8,225\n24.5,250\n28.5,225\n32.7,200\n80,225\n"
+        }
+      ]
+    }
+  ],
+  "refresh": "",
+  "schemaVersion": 39,
+  "tags": [],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "2024-01-01T00:00:00Z",
+    "to": "2024-01-01T01:00:00Z"
+  },
+  "timepicker": {},
+  "timezone": "",
+  "title": "Wind Rose extended Beaufort",
+  "uid": "windrose-beaufort",
+  "version": 1
+}

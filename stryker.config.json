@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "jest",
+  "jest": {
+    "config": {
+      "testPathIgnorePatterns": ["/node_modules/", "performance\\.test"]
+    },
+    "enableFindRelatedTests": true
+  },
+  "checkers": [],
+  "mutate": ["src/model/**/*.ts"],
+  "coverageAnalysis": "perTest",
+  "reporters": ["clear-text", "progress"],
+  "thresholds": {
+    "high": 95,
+    "low": 90,
+    "break": 90
+  },
+  "timeoutMS": 3000,
+  "timeoutFactor": 1.5,
+  "concurrency": 16,
+  "ignoreStatic": true,
+  "incremental": true,
+  "incrementalFile": "reports/stryker-incremental.json"
+}

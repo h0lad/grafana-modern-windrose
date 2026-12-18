@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test:ci -- --coverage
+      - run: npm run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: grafana-modern-windrose
+          path: dist
+          retention-days: 5
+
+  browser:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        grafana: ['10.4.0', '11.0.0', '12.0.0', '13.3.0']
+    env:
+      GRAFANA_VERSION: ${{ matrix.grafana }}
+      ANONYMOUS_AUTH_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/download-artifact@v8
+        with:
+          name: grafana-modern-windrose
+          path: dist
+      - run: npm ci
+      - run: npm exec playwright install chromium --with-deps
+      - run: docker compose up -d --wait
+      - name: Wait for Grafana
+        run: |
+          for attempt in $(seq 1 60); do
+            if curl -fs http://localhost:3000/api/health > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          exit 1
+      - run: npm run e2e
+      - run: docker compose down
+        if: always()

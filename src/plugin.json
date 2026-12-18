@@ -1,0 +1,54 @@
+{
+  "$schema": "https://raw.githubusercontent.com/grafana/grafana/main/docs/sources/developers/plugin-tools/plugin.schema.json",
+  "type": "panel",
+  "name": "Wind Rose",
+  "id": "homelab-windrose-panel",
+  "info": {
+    "keywords": ["wind", "weather", "windrose", "meteorology", "panel"],
+    "description": "Wind rose showing how often the wind blows from each direction, split into speed classes, with calm handling, time weighting and an accessible legend.",
+    "author": {
+      "name": "Homelab"
+    },
+    "logos": {
+      "small": "img/logo.svg",
+      "large": "img/logo.svg"
+    },
+    "links": [],
+    "screenshots": [
+      {
+        "name": "Wind rose, dark theme",
+        "path": "img/screenshots/windrose-dark.png"
+      },
+      {
+        "name": "Wind rose, light theme",
+        "path": "img/screenshots/windrose-light.png"
+      },
+      {
+        "name": "Viridis color scheme, dark theme",
+        "path": "img/screenshots/windrose-viridis-dark.png"
+      },
+      {
+        "name": "Viridis color scheme, light theme",
+        "path": "img/screenshots/windrose-viridis-light.png"
+      },
+      {
+        "name": "Custom amber color scale, dark theme",
+        "path": "img/screenshots/windrose-custom-dark.png"
+      },
+      {
+        "name": "Custom amber color scale, light theme",
+        "path": "img/screenshots/windrose-custom-light.png"
+      },
+      {
+        "name": "Custom speed limits and Beaufort colors",
+        "path": "img/screenshots/speed-colors-editor.png"
+      }
+    ],
+    "version": "%VERSION%",
+    "updated": "%TODAY%"
+  },
+  "dependencies": {
+    "grafanaDependency": ">=10.4.0",
+    "plugins": []
+  }
+}
