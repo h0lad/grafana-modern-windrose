@@ -51,3 +51,9 @@ To load the unsigned build, set `GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS=homel
 [AGPL-3.0-only](LICENSE).
 
 Grafana scaffolding: [Apache-2.0](LICENSES/Apache-2.0.txt).
+
+## LLM Open Disclosure
+
+This plugin lived in my self-hosted Git for a while and was used for my weather station. 
+
+It was mostly hand-written but I used LLMs to polish up the code style a bit and creating an edge case fuzzer which found a few things.
