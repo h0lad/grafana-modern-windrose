@@ -32,7 +32,7 @@ time,speed,direction
 2026-12-18T12:01:00Z,5.1,230
 ```
 
-Direction is measured clockwise from true north and set the input units and direction convention in the panel settings.
+Directions are measured clockwise from true north. Set the units and direction convention in the panel settings.
 
 ## Installation
 
@@ -56,6 +56,6 @@ Grafana scaffolding: [Apache-2.0](LICENSES/Apache-2.0.txt).
 
 This plugin lived in my self-hosted Git for a while and was used for my weather station. 
 
-It was mostly hand-written but I used LLMs to polish up the code style a bit and creating an edge case fuzzer which found a few things.
+It's mostly hand-written but I used LLMs to polish up the code style a bit and creating an edge case fuzzer which found a few things.
 
 Also the infrastructure for testing it against several older Grafana versions automatically was created with it.
