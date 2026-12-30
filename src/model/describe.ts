@@ -143,6 +143,10 @@ function observationMetric(
 ): LegendMetric {
   const value = formatSpeed(observation.speedMs, analysis.displayUnit);
 
+  if (observation.speedMs === 0) {
+    return { label, value, detail: 'Calm (zero speed)' };
+  }
+
   if (observation.speedMs < analysis.options.calmThreshold) {
     const threshold = formatCalmThreshold(analysis.options.calmThreshold, analysis.displayUnit);
 
@@ -168,6 +172,10 @@ function recentDirectionDetail(recent: RecentWind, analysis: Analysis, labels: C
   }
 
   if (recent.state === 'calm') {
+    if (recent.meanMs === 0) {
+      return 'Calm (zero mean speed)';
+    }
+
     const threshold = formatCalmThreshold(analysis.options.calmThreshold, analysis.displayUnit);
 
     return `Mean below calm threshold (${threshold})`;

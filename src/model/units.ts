@@ -73,6 +73,10 @@ export function isVelocityUnitId(unit: unknown): boolean {
   return typeof unit === 'string' && unit.trim().toLowerCase().startsWith('velocity');
 }
 
+export function isCalm(speedMs: number, threshold: number): boolean {
+  return speedMs === 0 || speedMs < threshold;
+}
+
 export function toMs(value: number, unit: SpeedUnit): number {
   return value * MS_PER_UNIT[unit];
 }

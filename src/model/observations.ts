@@ -1,7 +1,7 @@
 import type { WindRoseOptions } from '../types';
 import { applyConvention, sectorCenter, sectorIndex } from './direction';
 import type { Series } from './extract';
-import { MAX_PLAUSIBLE_SPEED_MS } from './units';
+import { isCalm, MAX_PLAUSIBLE_SPEED_MS } from './units';
 import { computeWeights } from './weighting';
 
 export const RECENT_WINDOW_MS = 10 * 60 * 1000;
@@ -102,7 +102,7 @@ function recentWind(series: Series[], options: RecentOptions, range: Observation
       speedWeight += weight;
       const direction = entry.dir[sample];
 
-      if (speed >= options.calmThreshold && Number.isFinite(direction)) {
+      if (!isCalm(speed, options.calmThreshold) && Number.isFinite(direction)) {
         const sector = sectorIndex(applyConvention(direction, options.directionConvention), RECENT_SECTORS);
         sectorWeights[sector] += weight;
       }
@@ -120,7 +120,7 @@ function recentWind(series: Series[], options: RecentOptions, range: Observation
     return { ...base, state: 'insufficient' };
   }
 
-  if (meanMs < options.calmThreshold) {
+  if (isCalm(meanMs, options.calmThreshold)) {
     return { ...base, state: 'calm' };
   }
 

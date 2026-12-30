@@ -3,7 +3,7 @@ import type { SpeedClass } from './classes';
 import { classIndexOf } from './classes';
 import { applyConvention, sectorIndex } from './direction';
 import type { Series } from './extract';
-import { MAX_PLAUSIBLE_SPEED_MS } from './units';
+import { isCalm, MAX_PLAUSIBLE_SPEED_MS } from './units';
 
 export interface BinParams {
   sectors: number;
@@ -97,7 +97,7 @@ export function bin(series: Series[], weights: Float64Array[] | undefined, param
         maxSpeedMs = speed;
       }
 
-      if (speed < params.calmThreshold) {
+      if (isCalm(speed, params.calmThreshold)) {
         counts.calm += 1;
         calmWeight += weight;
         continue;

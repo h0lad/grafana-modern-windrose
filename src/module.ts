@@ -97,7 +97,7 @@ export const plugin = new PanelPlugin<WindRoseOptions>(WindRosePanel)
         path: 'calmThreshold',
         name: 'Calm threshold (m/s)',
         description:
-          'Speeds below this threshold count as calm. The value is in m/s and is shown in the display unit. The WMO reports calm below 1 kn (about 0.5 m/s), but definitions vary.',
+          'Speeds below this threshold count as calm. Zero speed always counts as calm. The value is in m/s and is shown in the display unit. The WMO reports calm below 1 kn (about 0.5 m/s), but definitions vary.',
         category: [WIND],
         defaultValue: DEFAULT_OPTIONS.calmThreshold,
         settings: { min: 0, step: 0.1 },
