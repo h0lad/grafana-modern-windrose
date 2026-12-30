@@ -42,7 +42,7 @@ function colorOption(value: unknown, fallback: string, name: string, warnings: s
   }
 
   if (isPresent(value)) {
-    warnings.push(`The ${name} color ${String(value)} is not a valid 6-digit hex color; using ${fallback}.`);
+    warnings.push(`The ${name} color ${String(value)} is not a valid 6-digit hex color. Using ${fallback} instead.`);
   }
 
   return fallback;
@@ -63,7 +63,7 @@ function sectorsOption(value: unknown, warnings: string[]): number {
     return sectors;
   }
 
-  warnings.push(`The sector count ${String(value)} is not supported; using ${DEFAULT_OPTIONS.sectors}.`);
+  warnings.push(`The sector count ${String(value)} is not supported. Using ${DEFAULT_OPTIONS.sectors} instead.`);
 
   return DEFAULT_OPTIONS.sectors;
 }
@@ -79,7 +79,7 @@ function calmThresholdOption(value: unknown, warnings: string[]): number {
     return threshold;
   }
 
-  warnings.push(`The calm threshold ${String(value)} is not valid; using ${DEFAULT_OPTIONS.calmThreshold} m/s.`);
+  warnings.push(`The calm threshold ${String(value)} is not valid. Using ${DEFAULT_OPTIONS.calmThreshold} m/s instead.`);
 
   return DEFAULT_OPTIONS.calmThreshold;
 }
@@ -92,7 +92,7 @@ function radialMaxOption(value: unknown, warnings: string[]): number | undefined
   const radialMax = positiveNumber(value);
 
   if (isPresent(value) && radialMax === undefined && Number(value) !== 0) {
-    warnings.push(`The radial maximum ${String(value)} is not valid; using auto.`);
+    warnings.push(`The radial maximum ${String(value)} is not valid. Using auto instead.`);
   }
 
   return radialMax;
@@ -106,7 +106,7 @@ function speedColorsOption(value: unknown, warnings: string[]): WindRoseOptions[
   const valid = validSpeedColors(value);
 
   if (isPresent(value) && !valid) {
-    warnings.push('The speed color limits are not valid; using the Beaufort wind-strength preset.');
+    warnings.push('The speed color limits are not valid. Using the Beaufort wind-strength preset instead.');
   }
 
   return valid ? value : DEFAULT_SPEED_COLORS;
@@ -126,7 +126,7 @@ function beaufortMaxOption(value: unknown, warnings: string[]): number | undefin
 
   if (isPresent(value)) {
     warnings.push(
-      'The maximum Beaufort class must be a whole number from 8 to 12; using the full scale through Bft 12 instead.'
+      'The maximum Beaufort class must be a whole number from 8 to 12. Using the full scale through Bft 12 instead.'
     );
   }
 

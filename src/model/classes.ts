@@ -118,7 +118,7 @@ function customClasses(options: ClassOptions, displayUnit: SpeedUnit, warnings: 
   const parsed = parseBreaks(options.customBreaks);
 
   if (!parsed.ok) {
-    warnings.push(`The custom class breaks are not valid (${parsed.reason}); falling back to Beaufort classes.`);
+    warnings.push(`The custom class breaks are not valid (${parsed.reason}). Falling back to Beaufort classes.`);
 
     return { mode: 'beaufort', classes: beaufortClasses(options), warnings, notes };
   }
@@ -134,14 +134,14 @@ function equalClasses(options: ClassOptions, displayUnit: SpeedUnit, warnings: s
 
   if (!Number.isFinite(step) || step <= 0) {
     step = DEFAULT_CLASS_STEP;
-    warnings.push(`Class width must be greater than 0; using ${DEFAULT_CLASS_STEP} instead.`);
+    warnings.push(`Class width must be greater than 0. Using ${DEFAULT_CLASS_STEP} instead.`);
   }
 
   let count = Math.floor(Number(options.classCount));
 
   if (!Number.isFinite(count) || count < 1) {
     count = DEFAULT_CLASS_COUNT;
-    warnings.push(`Number of classes must be at least 1; using ${DEFAULT_CLASS_COUNT} instead.`);
+    warnings.push(`Number of classes must be at least 1. Using ${DEFAULT_CLASS_COUNT} instead.`);
   }
 
   const lowerBounds = Array.from(

@@ -135,7 +135,7 @@ it('builds exact, uncapped windrose classes and retains Beaufort annotations', (
     ).classes[1].bftText
   ).toBeUndefined();
   expect(normalizeOptions({ palette: 'speedStops', speedColors: [] }).warnings).toContain(
-    'The speed color limits are not valid; using the Beaufort wind-strength preset.'
+    'The speed color limits are not valid. Using the Beaufort wind-strength preset instead.'
   );
 });
 

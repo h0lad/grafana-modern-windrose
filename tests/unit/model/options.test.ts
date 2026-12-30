@@ -79,8 +79,8 @@ describe('class fallback messages', () => {
     expect(
       buildClasses({ ...DEFAULT_OPTIONS, classMode: 'equal', classStep: 0, classCount: 0 }, 'm/s').warnings
     ).toEqual([
-      'Class width must be greater than 0; using 2 instead.',
-      'Number of classes must be at least 1; using 6 instead.',
+      'Class width must be greater than 0. Using 2 instead.',
+      'Number of classes must be at least 1. Using 6 instead.',
     ]);
     expect(buildClasses({ ...DEFAULT_OPTIONS, classMode: 'unknown' as never }, 'm/s').warnings).toEqual([
       'The class mode is not recognized, so the panel uses Beaufort classes.',

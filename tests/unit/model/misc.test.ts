@@ -216,8 +216,8 @@ describe('normalizeOptions', () => {
     expect(r.options.paletteHigh).toBe(DEFAULT_OPTIONS.paletteHigh);
     expect(r.options.palette).toBe('blue');
     expect(r.warnings).toEqual([
-      `The low speed color red is not a valid 6-digit hex color; using ${DEFAULT_OPTIONS.paletteLow}.`,
-      `The high speed color #12345z is not a valid 6-digit hex color; using ${DEFAULT_OPTIONS.paletteHigh}.`,
+      `The low speed color red is not a valid 6-digit hex color. Using ${DEFAULT_OPTIONS.paletteLow} instead.`,
+      `The high speed color #12345z is not a valid 6-digit hex color. Using ${DEFAULT_OPTIONS.paletteHigh} instead.`,
     ]);
     expect(normalizeOptions({ paletteLow: '#AABBCC', paletteHigh: '#123456' }).warnings).toEqual([]);
   });

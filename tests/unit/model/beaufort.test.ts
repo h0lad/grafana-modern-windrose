@@ -86,7 +86,7 @@ describe('Beaufort option validation', () => {
     const result = normalizeOptions({ extendBeaufort: true, beaufortMax });
     expect(result.options.beaufortMax).toBeUndefined();
     expect(result.warnings).toEqual([
-      'The maximum Beaufort class must be a whole number from 8 to 12; using the full scale through Bft 12 instead.',
+      'The maximum Beaufort class must be a whole number from 8 to 12. Using the full scale through Bft 12 instead.',
     ]);
   });
 
