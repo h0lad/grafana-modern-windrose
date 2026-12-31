@@ -1,4 +1,4 @@
-name: grafana-modern-windrose
+name: grafana-windrose
 
 services:
   grafana:
@@ -6,9 +6,9 @@ services:
     ports:
       - '127.0.0.1:3000:3000'
     volumes:
-      - ./dist:/var/lib/grafana/plugins/homelab-windrose-panel:ro
+      - ./dist:/var/lib/grafana/plugins/grafana-windrose:ro
       - ./provisioning:/etc/grafana/provisioning:ro
     environment:
       GF_AUTH_ANONYMOUS_ENABLED: ${ANONYMOUS_AUTH_ENABLED:-true}
       GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
-      GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS: homelab-windrose-panel
+      GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS: grafana-windrose

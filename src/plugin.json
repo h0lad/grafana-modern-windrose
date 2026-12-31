@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/grafana/grafana/main/docs/sources/developers/plugin-tools/plugin.schema.json",
   "type": "panel",
   "name": "Wind Rose",
-  "id": "homelab-windrose-panel",
+  "id": "grafana-windrose",
   "info": {
     "keywords": ["wind", "weather", "windrose", "meteorology", "panel"],
     "description": "Wind rose showing how often the wind blows from each direction, split into speed classes, with calm handling, time weighting and an accessible legend.",

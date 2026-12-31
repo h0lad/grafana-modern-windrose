@@ -9,7 +9,7 @@
   "panels": [
     {
       "id": 1,
-      "type": "homelab-windrose-panel",
+      "type": "grafana-windrose",
       "title": "Selected range statistics",
       "datasource": {
         "uid": "trlxrdZVk"

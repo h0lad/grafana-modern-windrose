@@ -9,7 +9,7 @@
   "panels": [
     {
       "id": 1,
-      "type": "homelab-windrose-panel",
+      "type": "grafana-windrose",
       "title": "Normal 3x5",
       "datasource": {
         "uid": "trlxrdZVk"
@@ -40,7 +40,7 @@
     },
     {
       "id": 2,
-      "type": "homelab-windrose-panel",
+      "type": "grafana-windrose",
       "title": "Normal 4x6",
       "datasource": {
         "uid": "trlxrdZVk"
@@ -71,7 +71,7 @@
     },
     {
       "id": 3,
-      "type": "homelab-windrose-panel",
+      "type": "grafana-windrose",
       "title": "Normal 6x7",
       "datasource": {
         "uid": "trlxrdZVk"
@@ -102,7 +102,7 @@
     },
     {
       "id": 4,
-      "type": "homelab-windrose-panel",
+      "type": "grafana-windrose",
       "title": "Normal 8x9",
       "datasource": {
         "uid": "trlxrdZVk"
@@ -133,7 +133,7 @@
     },
     {
       "id": 5,
-      "type": "homelab-windrose-panel",
+      "type": "grafana-windrose",
       "title": "Normal 12x10",
       "datasource": {
         "uid": "trlxrdZVk"
@@ -164,7 +164,7 @@
     },
     {
       "id": 6,
-      "type": "homelab-windrose-panel",
+      "type": "grafana-windrose",
       "title": "Normal 24x14",
       "datasource": {
         "uid": "trlxrdZVk"
@@ -195,7 +195,7 @@
     },
     {
       "id": 7,
-      "type": "homelab-windrose-panel",
+      "type": "grafana-windrose",
       "title": "Calms 3x5",
       "datasource": {
         "uid": "trlxrdZVk"
@@ -226,7 +226,7 @@
     },
     {
       "id": 8,
-      "type": "homelab-windrose-panel",
+      "type": "grafana-windrose",
       "title": "Calms 4x6",
       "datasource": {
         "uid": "trlxrdZVk"
@@ -257,7 +257,7 @@
     },
     {
       "id": 9,
-      "type": "homelab-windrose-panel",
+      "type": "grafana-windrose",
       "title": "Calms 6x7",
       "datasource": {
         "uid": "trlxrdZVk"
@@ -288,7 +288,7 @@
     },
     {
       "id": 10,
-      "type": "homelab-windrose-panel",
+      "type": "grafana-windrose",
       "title": "Calms 8x9",
       "datasource": {
         "uid": "trlxrdZVk"
@@ -319,7 +319,7 @@
     },
     {
       "id": 11,
-      "type": "homelab-windrose-panel",
+      "type": "grafana-windrose",
       "title": "Calms 12x10",
       "datasource": {
         "uid": "trlxrdZVk"
@@ -350,7 +350,7 @@
     },
     {
       "id": 12,
-      "type": "homelab-windrose-panel",
+      "type": "grafana-windrose",
       "title": "Calms 24x14",
       "datasource": {
         "uid": "trlxrdZVk"

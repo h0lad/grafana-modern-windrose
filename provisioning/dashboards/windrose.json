@@ -9,7 +9,7 @@
   "panels": [
     {
       "id": 1,
-      "type": "homelab-windrose-panel",
+      "type": "grafana-windrose",
       "title": "Normal single frame",
       "datasource": {
         "uid": "trlxrdZVk"
@@ -40,7 +40,7 @@
     },
     {
       "id": 2,
-      "type": "homelab-windrose-panel",
+      "type": "grafana-windrose",
       "title": "Two query join",
       "datasource": {
         "uid": "trlxrdZVk"
@@ -79,7 +79,7 @@
     },
     {
       "id": 3,
-      "type": "homelab-windrose-panel",
+      "type": "grafana-windrose",
       "title": "Calms",
       "datasource": {
         "uid": "trlxrdZVk"
@@ -110,7 +110,7 @@
     },
     {
       "id": 4,
-      "type": "homelab-windrose-panel",
+      "type": "grafana-windrose",
       "title": "Invalid rows",
       "datasource": {
         "uid": "trlxrdZVk"
@@ -141,7 +141,7 @@
     },
     {
       "id": 5,
-      "type": "homelab-windrose-panel",
+      "type": "grafana-windrose",
       "title": "No data",
       "datasource": {
         "uid": "trlxrdZVk"
@@ -171,7 +171,7 @@
     },
     {
       "id": 6,
-      "type": "homelab-windrose-panel",
+      "type": "grafana-windrose",
       "title": "Unit fallback",
       "datasource": {
         "uid": "trlxrdZVk"

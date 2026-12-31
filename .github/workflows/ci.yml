@@ -26,7 +26,7 @@ jobs:
       - run: npm run build
       - uses: actions/upload-artifact@v7
         with:
-          name: grafana-modern-windrose
+          name: grafana-windrose
           path: dist
           retention-days: 5
 
@@ -51,7 +51,7 @@ jobs:
           cache: npm
       - uses: actions/download-artifact@v8
         with:
-          name: grafana-modern-windrose
+          name: grafana-windrose
           path: dist
       - run: npm ci
       - run: npm exec playwright install chromium --with-deps

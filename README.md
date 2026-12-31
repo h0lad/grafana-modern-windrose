@@ -1,4 +1,4 @@
-# Modern Windrose
+# Wind Rose
 
 Wind rose panel for Grafana 10.4 and later.
 
@@ -6,7 +6,7 @@ Wind rose panel for Grafana 10.4 and later.
 
 | Dark                                                                                                                  | Light                                                                                                                   |
 | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| ![Wind rose, dark theme](https://raw.githubusercontent.com/h0lad/grafana-modern-windrose/main/docs/windrose-dark.png) | ![Wind rose, light theme](https://raw.githubusercontent.com/h0lad/grafana-modern-windrose/main/docs/windrose-light.png) |
+| ![Wind rose, dark theme](docs/windrose-dark.png) | ![Wind rose, light theme](docs/windrose-light.png) |
 
 ## Settings
 
@@ -77,9 +77,16 @@ Build with Node.js 24.5 or later:
 npm ci && npm run build
 ```
 
-Copy the contents of `dist/` to `<Grafana plugin directory>/homelab-windrose-panel/`.
+Copy the contents of `dist/` to `<Grafana plugin directory>/grafana-windrose/`.
 
-To load the unsigned build, set `GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS=homelab-windrose-panel`, restart Grafana, then select **Wind Rose**.
+To load the unsigned build, set `GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS=grafana-windrose`, restart Grafana, then select **Wind Rose**.
+
+For an existing installation, replace `homelab-windrose-panel` with
+`grafana-windrose` in the unsigned plugin list, plugin directory
+and dashboard panel identifiers (`type` or `vizConfig.group`). Preserve the
+panel options and any other entries in the unsigned plugin list. The ID
+matches this repository name for private installations.
+
 
 ## License
 
