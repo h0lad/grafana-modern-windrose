@@ -4,6 +4,26 @@ import { extractSeries } from '../../../src/model/extract';
 const opts = { speedField: '', directionField: '', inputUnit: 'auto' as const, seriesMode: 'combine' as const };
 
 describe('auto-detection', () => {
+  it('uses the chosen observation clock over query and valid times', () => {
+    const data = frame([
+      time([9, 9]),
+      { name: 'valid_time', values: [5, 6] },
+      { name: 'observed', values: ['1970-01-01T00:00:01Z', '2000'] },
+      speed([2, 4]),
+      dir([90, 180]),
+    ]);
+    const result = extractSeries([data], { ...opts, timeField: 'observed' });
+    expect(Array.from(result.series[0].time!)).toEqual([1000, 2000]);
+    const fallback = extractSeries([data], { ...opts, timeField: 'removed' });
+    expect(fallback.warnings.join(' ')).toContain('removed');
+    expect(Array.from(fallback.series[0].time!)).toEqual([5, 6]);
+  });
+
+  it('recognizes an ISO timestamp column in table data', () => {
+    const data = frame([{ name: 'timestamp', values: ['1970-01-01T00:00:01Z'] }, speed([2]), dir([90])]);
+    expect(extractSeries([data], opts).series[0].time?.[0]).toBe(1000);
+  });
+
   it('detects speed and direction by name', () => {
     const r = extractSeries([frame([time([0, 1]), speed([1, 2]), dir([10, 20])])], opts);
     expect(r.status).toBe('ok');

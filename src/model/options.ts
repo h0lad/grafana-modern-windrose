@@ -79,7 +79,9 @@ function calmThresholdOption(value: unknown, warnings: string[]): number {
     return threshold;
   }
 
-  warnings.push(`The calm threshold ${String(value)} is not valid. Using ${DEFAULT_OPTIONS.calmThreshold} m/s instead.`);
+  warnings.push(
+    `The calm threshold ${String(value)} is not valid. Using ${DEFAULT_OPTIONS.calmThreshold} m/s instead.`
+  );
 
   return DEFAULT_OPTIONS.calmThreshold;
 }
@@ -148,6 +150,7 @@ export function normalizeOptions(raw: unknown): NormalizedOptions {
 
   const options: WindRoseOptions = {
     optionsVersion: OPTIONS_VERSION,
+    timeField: stringOption(input.timeField, defaults.timeField),
     speedField: stringOption(input.speedField, defaults.speedField),
     directionField: stringOption(input.directionField, defaults.directionField),
     directionConvention: pick(input.directionConvention, DIRECTION_CONVENTIONS, defaults.directionConvention),

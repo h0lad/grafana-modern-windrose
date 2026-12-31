@@ -34,6 +34,16 @@ time,speed,direction
 
 Directions are measured clockwise from true north. Set the units and direction convention in the panel settings.
 
+## Time range
+
+Grafana's **Last** selection filters the rose, percentages and statistics together.
+Use **Fields → Observation time field** when a table contains several clocks.
+Auto-detection prefers `valid_time`, then Grafana time fields, then `time` or
+`timestamp`. Supply epoch milliseconds or ISO timestamps. Rows outside the
+selection, including future forecasts, are excluded. Without timestamps the
+panel can only show the rows returned by the query. Use a range-aware query
+and remove panel time overrides to follow the dashboard picker.
+
 ## Installation
 
 Build with Node.js 24.5 or later:

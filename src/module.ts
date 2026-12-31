@@ -20,6 +20,15 @@ export const plugin = new PanelPlugin<WindRoseOptions>(WindRosePanel)
   .setPanelOptions((builder) =>
     builder
       .addFieldNamePicker({
+        path: 'timeField',
+        name: 'Observation time field',
+        description:
+          'Use observation timestamps for Grafana’s selected range. Auto prefers valid_time, then a Grafana time field.',
+        category: [FIELDS],
+        defaultValue: DEFAULT_OPTIONS.timeField,
+        settings: { placeholderText: 'Auto-detect', noFieldsMessage: 'No fields found' },
+      })
+      .addFieldNamePicker({
         path: 'speedField',
         name: 'Speed field',
         description:
@@ -131,8 +140,7 @@ export const plugin = new PanelPlugin<WindRoseOptions>(WindRosePanel)
       .addBooleanSwitch({
         path: 'extendBeaufort',
         name: 'Show Beaufort above 8',
-        description:
-          'Shows Bft 8 to 12 as separate classes instead of one combined Bft 8+ class.',
+        description: 'Shows Bft 8 to 12 as separate classes instead of one combined Bft 8+ class.',
         category: [CLASSES],
         defaultValue: DEFAULT_OPTIONS.extendBeaufort,
         showIf: (options) =>
@@ -283,8 +291,7 @@ export const plugin = new PanelPlugin<WindRoseOptions>(WindRosePanel)
         category: [LEGEND],
         defaultValue: DEFAULT_OPTIONS.speedColors,
         editor: SpeedColorsEditor,
-        description:
-          'Limits are stored in m/s, so changing the editing unit keeps the same physical limits.',
+        description: 'Limits are stored in m/s, so changing the editing unit keeps the same physical limits.',
         showIf: (options) => options.palette === 'speedStops',
       })
       .addCustomEditor({

@@ -459,3 +459,38 @@ it('retains explicit speed ranges when a user palette is displayed with Beaufort
   renderPanel([goodFrame], { palette: 'speedStops', displayUnit: 'bft' }, { width: 1400, height: 900 });
   expect(screen.getAllByTestId('windrose-class-range')[0]).toHaveTextContent('0.5–1.6 m/s');
 });
+
+it('recomputes sectors and statistics when Last changes on the same table with a query timestamp', () => {
+  const hour = 3600000;
+  const end = Date.UTC(2026, 11, 31, 12, 15);
+  const series = [
+    frame([
+      time([end, end, end]),
+      { name: 'valid_time', values: [end - 20 * hour, end - hour, end + hour] },
+      speed([4, 8, 24], 'velocityms'),
+      dir([0, 90, 180]),
+    ]),
+  ];
+  const props = {
+    data: { series, state: 'Done' },
+    options: {},
+    width: 1000,
+    height: 500,
+    id: 1,
+    fieldConfig: { defaults: {}, overrides: [] },
+  } as unknown as React.ComponentProps<typeof WindRosePanel>;
+  const panel = (hours: number) => (
+    <WindRosePanel
+      {...props}
+      timeRange={{ from: dateTime(end - hours * hour), to: dateTime(end), raw: { from: `now-${hours}h`, to: 'now' } }}
+    />
+  );
+  const { rerender } = render(panel(24));
+  expect(screen.getByTestId('windrose-summary')).toHaveTextContent('Mean: 6 m/s');
+  const north = () =>
+    screen.getAllByTestId('windrose-sector')[0].querySelectorAll('path[fill]:not([fill="none"])').length;
+  expect(north()).toBeGreaterThan(0);
+  rerender(panel(6));
+  expect(screen.getByTestId('windrose-summary')).toHaveTextContent('Mean: 8 m/s');
+  expect(north()).toBe(0);
+});

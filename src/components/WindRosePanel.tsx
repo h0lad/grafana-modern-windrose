@@ -129,15 +129,12 @@ const PanelBody: React.FC<PanelProps<WindRoseOptions>> = ({
   const [active, setActive] = useState<ActiveSectorState | null>(null);
   const series = data?.series;
 
+  const from = timeRange?.from?.valueOf() ?? data?.timeRange?.from?.valueOf();
+  const to = timeRange?.to?.valueOf() ?? data?.timeRange?.to?.valueOf();
   const analysis = useMemo(
     () =>
-      analyze(
-        series,
-        options,
-        getFieldDisplayName,
-        timeRange ? { from: timeRange.from.valueOf(), to: timeRange.to.valueOf() } : undefined
-      ),
-    [series, options, timeRange]
+      analyze(series, options, getFieldDisplayName, from !== undefined && to !== undefined ? { from, to } : undefined),
+    [series, options, from, to]
   );
 
   const palette = analysis.options.palette;

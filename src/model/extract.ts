@@ -52,12 +52,8 @@ interface FrameInfo {
   dir?: Field;
 }
 
-interface ExtractionOptions {
-  speedField: string;
-  directionField: string;
-  inputUnit: 'auto' | SpeedUnit;
-  seriesMode: 'combine';
-}
+type ExtractionOptions = Pick<WindRoseOptions, 'speedField' | 'directionField' | 'inputUnit' | 'seriesMode'> &
+  Partial<Pick<WindRoseOptions, 'timeField'>>;
 
 function isVectorLike(values: unknown): values is VectorLike {
   const candidate = values as Partial<VectorLike> | null;
@@ -121,7 +117,7 @@ function toMillis(value: unknown): number {
   }
 
   if (typeof value === 'string') {
-    return Date.parse(value);
+    return /^-?\d+$/.test(value.trim()) ? Number(value) : Date.parse(value);
   }
 
   return NaN;
@@ -173,7 +169,7 @@ function hasSpeedUnit(field: Field): boolean {
 }
 
 function autoDirection(info: FrameInfo): Field | undefined {
-  const fields = info.frame.fields.filter(isUsableField);
+  const fields = info.frame.fields.filter((field) => field !== info.time && isUsableField(field));
 
   return (
     fields.find((field) => hasDegreeUnit(field) && isNumberField(field)) ??
@@ -184,7 +180,11 @@ function autoDirection(info: FrameInfo): Field | undefined {
 
 function autoSpeed(info: FrameInfo, direction: Field | undefined): Field | undefined {
   const fields = info.frame.fields.filter(
-    (field) => isUsableField(field) && field !== direction && !isDirectionLike(field, String(info.names.get(field)))
+    (field) =>
+      field !== info.time &&
+      isUsableField(field) &&
+      field !== direction &&
+      !isDirectionLike(field, String(info.names.get(field)))
   );
   const numberFieldsWithUnit = fields.filter((field) => hasSpeedUnit(field) && isNumberField(field));
 
@@ -220,7 +220,13 @@ function toSide(info: FrameInfo, exclude: Array<Field | undefined>): JoinSide {
   const keys = new Map<string, ArrayLike<unknown>>();
 
   for (const field of info.frame.fields) {
-    if (field.type === TYPE_TIME || exclude.includes(field) || !isUsableField(field) || fieldLength(field) === 0) {
+    if (
+      field === info.time ||
+      field.type === TYPE_TIME ||
+      exclude.includes(field) ||
+      !isUsableField(field) ||
+      fieldLength(field) === 0
+    ) {
       continue;
     }
 
@@ -248,7 +254,7 @@ function emptyExtraction(): Extraction {
   };
 }
 
-function frameInfosOf(frames: DataFrame[], displayNameFn: DisplayNameFn): FrameInfo[] {
+function frameInfosOf(frames: DataFrame[], displayNameFn: DisplayNameFn, timeField?: string): FrameInfo[] {
   return frames.map((frame) => {
     const names = new Map<Field, string>();
 
@@ -259,7 +265,13 @@ function frameInfosOf(frames: DataFrame[], displayNameFn: DisplayNameFn): FrameI
     return {
       frame,
       names,
-      time: frame.fields.find((field) => field.type === TYPE_TIME),
+      time:
+        (timeField
+          ? frame.fields.find((field) => field.name === timeField || names.get(field) === timeField)
+          : undefined) ??
+        frame.fields.find((field) => /^valid[ _]?time$/i.test(field.name)) ??
+        frame.fields.find((field) => field.type === TYPE_TIME) ??
+        frame.fields.find((field) => /^(time|timestamp)$/i.test(field.name)),
     };
   });
 }
@@ -420,7 +432,7 @@ function noFieldsMessage(result: Extraction, infos: FrameInfo[]): string {
 
 export function extractSeries(
   frames: DataFrame[] | undefined,
-  options: Pick<WindRoseOptions, 'speedField' | 'directionField' | 'inputUnit' | 'seriesMode'>,
+  options: ExtractionOptions,
   displayNameFn: DisplayNameFn = defaultDisplayName
 ): Extraction {
   const result = emptyExtraction();
@@ -434,7 +446,13 @@ export function extractSeries(
     return result;
   }
 
-  const infos = frameInfosOf(allFrames, displayNameFn);
+  const infos = frameInfosOf(allFrames, displayNameFn, options.timeField);
+  if (
+    options.timeField &&
+    !infos.some(({ time, names }) => time && (time.name === options.timeField || names.get(time) === options.timeField))
+  ) {
+    result.warnings.push(`Could not find the time field "${options.timeField}". Using auto-detection instead.`);
+  }
   result.candidates.all = candidateFieldNames(infos);
   resolveFields(infos, options, result);
   const unitNotes = new Set<string>();

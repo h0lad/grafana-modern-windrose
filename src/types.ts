@@ -18,6 +18,7 @@ export type PaletteMode = 'blue' | 'fieldScheme' | 'custom' | 'speedStops';
 
 export interface WindRoseOptions {
   optionsVersion: number;
+  timeField: string;
   speedField: string;
   directionField: string;
   directionConvention: DirectionConvention;
@@ -53,6 +54,7 @@ export interface WindRoseOptions {
 
 export const DEFAULT_OPTIONS: WindRoseOptions = {
   optionsVersion: OPTIONS_VERSION,
+  timeField: '',
   speedField: '',
   directionField: '',
   directionConvention: 'from',

@@ -20,6 +20,7 @@ describe('plugin registration', () => {
   it('registers every option path with a default or documented auto value', () => {
     const paths = buildItems().map((item) => item.path);
     expect(paths).toEqual([
+      'timeField',
       'speedField',
       'directionField',
       'directionConvention',
