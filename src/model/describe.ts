@@ -36,6 +36,7 @@ export interface LegendRow {
   full: string;
   compact: string;
   share: string;
+  percentage: number;
   populated: boolean;
   range?: string;
   beaufort?: string;
@@ -215,6 +216,18 @@ function statisticMetrics(analysis: Analysis, labels: CompassLabels): LegendMetr
 
   const metrics: LegendMetric[] = [];
 
+  const profile = analysis.profile;
+  if (analysis.options.showMeanDirection && profile?.concentration !== undefined) {
+    const mean = profile.meanDirection === undefined ? '–' : (Math.round(profile.meanDirection) % 360) + '°';
+    metrics.push({
+      label: 'Circular mean',
+      value: mean + ' · R ' + profile.concentration.toFixed(2),
+      detail:
+        profile.deviation === undefined
+          ? 'No resultant direction'
+          : 'Circular standard deviation ' + profile.deviation.toFixed(1) + '°',
+    });
+  }
   if (statistics.minimum) {
     metrics.push(observationMetric('Min', statistics.minimum, analysis, labels));
   }
@@ -255,6 +268,9 @@ export function emptyMessage(analysis: Analysis): string | undefined {
     return undefined;
   }
 
+  if (analysis.weighting === 'time' && analysis.profile?.usable && !analysis.bin?.speedWeight) {
+    return 'No time support';
+  }
   return (analysis.bin?.counts.valid ?? 0) === 0 ? NO_VALID_SAMPLES_MESSAGE : NO_DIRECTION_SAMPLES_MESSAGE;
 }
 
@@ -300,6 +316,7 @@ function legendRow(analysis: Analysis, speedClassIndex: number, share: number): 
     range,
     beaufort: speedClass.bftText,
     share: `${formatPercent(share)} %`,
+    percentage: share,
     populated: share > 0,
   };
 }

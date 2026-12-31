@@ -271,7 +271,17 @@ const LegendClassRow: React.FC<LegendClassRowProps> = ({
     ) : (
       <td className={styles.td}>{compact ? row.compact : row.full}</td>
     )}
-    <td className={`${styles.td} ${styles.num}`}>{row.share}</td>
+    <td
+      className={`${styles.td} ${styles.num}`}
+      style={{
+        backgroundImage: 'linear-gradient(currentColor,currentColor)',
+        backgroundSize: `${row.percentage}% 2px`,
+        backgroundRepeat: 'no-repeat',
+        backgroundPosition: 'right bottom',
+      }}
+    >
+      {row.share}
+    </td>
   </tr>
 );
 

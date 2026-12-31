@@ -27,7 +27,7 @@ const CALM_RADIUS_RATIO = 0.17;
 const LABEL_MARGIN_RATIO = 2.2;
 const MIN_SECTOR_RADIUS = 4;
 const MIN_MESSAGE_RADIUS = 20;
-const SECTOR_GAP_PX = 2;
+const SECTOR_GAP_PX = 1;
 const GRID_STROKE_WIDTH = 1;
 const ACTIVE_STROKE_WIDTH = 1.5;
 const RING_LABEL_STROKE_WIDTH = 3;
@@ -36,6 +36,25 @@ const MESSAGE_RADIUS_FACTOR = 1.8;
 const MESSAGE_CHAR_WIDTH_RATIO = 0.6;
 const MIN_CALM_LABEL_RADIUS = 14;
 const CALM_LABEL_RATIO = 0.6;
+
+export function sectorRadius(
+  pct: number,
+  max: number,
+  inner: number,
+  outer: number,
+  mode: Analysis['options']['radialMode']
+) {
+  const fraction = Math.min(1, Math.max(0, pct / max));
+  return mode === 'area'
+    ? Math.sqrt(inner * inner + fraction * (outer * outer - inner * inner))
+    : inner + (outer - inner) * fraction;
+}
+
+function duration(ms: number) {
+  const [unit, divisor] =
+    ms >= 3600000 ? (['h', 3600000] as const) : ms >= 60000 ? (['min', 60000] as const) : (['s', 1000] as const);
+  return Math.round((10 * ms) / divisor) / 10 + ' ' + unit;
+}
 
 function point(cx: number, cy: number, radius: number, degrees: number): [number, number] {
   const radians = degrees * RADIANS_PER_DEGREE;
@@ -216,7 +235,7 @@ const Sector: React.FC<SectorProps> = ({
   const startAngle = center - sectorWidth / 2;
   const endAngle = center + sectorWidth / 2;
   const scaleMax = analysis.scale.max;
-  const radiusOf = (pct: number) => inner + ((radius - inner) * Math.min(Math.max(pct, 0), scaleMax)) / scaleMax;
+  const radiusOf = (pct: number) => sectorRadius(pct, scaleMax, inner, radius, analysis.options.radialMode);
   const segments = sectorSegments(analysis, index);
 
   return (
@@ -239,7 +258,7 @@ const Sector: React.FC<SectorProps> = ({
       style={{ outline: 'none' }}
     >
       {segments.map((segment) => {
-        if (!(segment.pct > 0)) {
+        if (!(segment.pct > 0) || segment.from >= scaleMax) {
           return null;
         }
         return (
@@ -248,11 +267,22 @@ const Sector: React.FC<SectorProps> = ({
             d={annularSector(cx, cy, radiusOf(segment.from), radiusOf(segment.to), startAngle, endAngle)}
             fill={colors[segment.speedClass.index]}
             stroke={background}
-            strokeWidth={SECTOR_GAP_PX}
+            strokeWidth={Math.min(SECTOR_GAP_PX, (radiusOf(segment.to) - radiusOf(segment.from)) / 3)}
             strokeLinejoin="round"
           />
         );
       })}
+      {analysis.sectorPct[index] > scaleMax + 1e-9 && (
+        <path
+          data-testid="windrose-overflow"
+          transform={`translate(${cx} ${cy}) rotate(${center}) translate(0 ${-radius})`}
+          d="M-5 4 L0 -5 L5 4Z"
+          fill={primaryText}
+          stroke={background}
+        >
+          <title>{`Exceeds ${formatPercent(scaleMax)}%`}</title>
+        </path>
+      )}
       <path
         d={annularSector(cx, cy, inner, radius, startAngle, endAngle)}
         fill="none"
@@ -365,9 +395,30 @@ export const Rose: React.FC<RoseProps> = ({
   const hasData = message === undefined;
   const showCalm = options.calmDisplay === 'center' && hasData;
 
-  const { cx, cy, radius, inner, fontPx } = computeGeometry(width, height, theme, showCalm);
+  const profile = analysis.profile;
+  const header = profile?.spanMs && width >= 135 && height >= 135 ? 23 : 0;
+  const { cx, cy: middle, radius, inner, fontPx } = computeGeometry(width, height - header, theme, showCalm);
+  const cy = middle + header;
+  const coverage = profile?.coverage;
+  const mean = options.showMeanDirection ? profile?.meanDirection : undefined;
+  const coverageLabel = coverage === undefined ? 'Coverage unknown' : formatPercent(coverage) + '% covered';
+  const span = duration(profile?.spanMs ?? 0);
+  const scaleLabel = (analysis.scale.fixed ? 'Fixed' : 'Auto') + ' ' + formatPercent(analysis.scale.max) + '%';
+  const details = [
+    span,
+    coverageLabel,
+    'n=' + profile?.usable,
+    scaleLabel,
+    options.radialMode === 'area' ? 'Area scale' : 'Linear radius',
+    profile?.ageMs !== undefined ? 'Last usable sample ' + duration(profile.ageMs) + ' before end' : '',
+    'Excluded ' + ((analysis.summary?.invalidSpeed ?? 0) + (analysis.summary?.missingDirection ?? 0)),
+  ].filter(Boolean);
+  const caption = details.slice(0, width >= 320 ? 4 : width >= 230 ? 3 : width >= 180 ? 2 : 1);
+  if (width < 180) {
+    caption[0] = coverageLabel;
+  }
   const scale = analysis.scale;
-  const radiusOf = (pct: number) => inner + ((radius - inner) * Math.min(Math.max(pct, 0), scale.max)) / scale.max;
+  const radiusOf = (pct: number) => sectorRadius(pct, scale.max, inner, radius, options.radialMode);
 
   const gridColor = theme.colors.border.weak;
   const background = theme.colors.background.primary;
@@ -406,6 +457,20 @@ export const Rose: React.FC<RoseProps> = ({
       data-testid="windrose-svg"
       style={{ display: 'block', fontFamily: theme.typography.fontFamily }}
     >
+      {header > 0 && (
+        <text
+          data-testid="windrose-coverage"
+          x={cx}
+          y={15}
+          textAnchor="middle"
+          fontSize={11}
+          fontWeight={500}
+          fill={coverage === undefined || coverage < 80 ? (theme.isDark ? '#ffbf69' : '#994500') : secondaryText}
+        >
+          <title>{details.join(' · ')}</title>
+          {caption.join(' · ')}
+        </text>
+      )}
       {radius > 0 && <Grid cx={cx} cy={cy} radius={radius} rings={ringRadii} color={gridColor} />}
       {showCalm && inner > 0 && (
         <CalmCenter theme={theme} cx={cx} cy={cy} inner={inner} fontPx={fontPx} calmPct={analysis.calmPct} />
@@ -433,6 +498,14 @@ export const Rose: React.FC<RoseProps> = ({
             anchor={anchorOf(index)}
           />
         ))}
+      {mean !== undefined && radius >= 32 && (
+        <g data-testid="windrose-mean" transform={`translate(${cx} ${cy}) rotate(${round(mean)})`} pointerEvents="none">
+          <title>{`Circular mean ${Math.round(mean) % 360}° · R ${profile?.concentration?.toFixed(2)}`}</title>
+          <line y1={-inner - 2} y2={-radius + 6} stroke={background} strokeWidth={3} />
+          <line y1={-inner - 2} y2={-radius + 6} stroke={primaryText} strokeWidth={1.5} strokeDasharray="4 3" />
+          <circle cy={-radius + 6} r={3} fill={primaryText} stroke={background} />
+        </g>
+      )}
       {labels.rings.length > 0 && (
         <RingLabels cx={cx} cy={cy} fontPx={fontPx} labels={labels.rings} fill={secondaryText} stroke={background} />
       )}

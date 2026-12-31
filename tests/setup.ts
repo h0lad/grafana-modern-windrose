@@ -1,10 +1,11 @@
 import '@testing-library/jest-dom';
 import 'jest-canvas-mock';
 import 'intersection-observer';
+import { setImmediate, clearImmediate } from 'timers';
 import { TextEncoder, TextDecoder } from 'util';
 import { MessageChannel, MessagePort } from 'worker_threads';
 
-Object.assign(global, { TextDecoder, TextEncoder, MessageChannel, MessagePort });
+Object.assign(global, { TextDecoder, TextEncoder, MessageChannel, MessagePort, setImmediate, clearImmediate });
 
 Object.defineProperty(global, 'matchMedia', {
   writable: true,

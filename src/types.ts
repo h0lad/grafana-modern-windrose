@@ -39,6 +39,8 @@ export interface WindRoseOptions {
   weighting: Weighting;
   maxGap?: number;
 
+  radialMode: 'linear' | 'area';
+  showMeanDirection: boolean;
   radialMax?: number;
   ringLabelAngle?: number;
   compassLabels: CompassLabels;
@@ -72,6 +74,8 @@ export const DEFAULT_OPTIONS: WindRoseOptions = {
   classCount: 6,
 
   weighting: 'samples',
+  radialMode: 'area',
+  showMeanDirection: false,
   compassLabels: 'en',
 
   legendPlacement: 'right',

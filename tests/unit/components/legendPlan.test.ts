@@ -17,6 +17,7 @@ function makeContent(overrides: Partial<LegendContent> = {}): LegendContent {
     full: `${i}.0–${i + 1}.0 m/s · Bft ${i + 1}`,
     compact: `Bft ${i + 1}`,
     share: `${i} %`,
+    percentage: i,
     populated: i < 3,
   }));
   return {

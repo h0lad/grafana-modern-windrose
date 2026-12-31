@@ -78,7 +78,8 @@ function recentWind(series: Series[], options: RecentOptions, range: Observation
   const weights = computeWeights(
     timedSeries.map((entry) => entry.time),
     options.weighting,
-    options.maxGap
+    options.maxGap,
+    range.to
   ).weights;
   const sectorWeights = new Float64Array(RECENT_SECTORS);
   let speedSum = 0;

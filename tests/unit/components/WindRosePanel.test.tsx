@@ -494,3 +494,66 @@ it('recomputes sectors and statistics when Last changes on the same table with a
   expect(screen.getByTestId('windrose-summary')).toHaveTextContent('Mean: 8 m/s');
   expect(north()).toBe(0);
 });
+
+it('keeps low coverage, the mean and clipped sectors visible without a legend', () => {
+  const times = Array.from({ length: 12 }, (_, i) => 600000 * i);
+  const wind = frame([
+    time(times),
+    speed(
+      times.map(() => 4),
+      'velocityms'
+    ),
+    dir(times.map((_, i) => (i % 2 ? 180 : 225))),
+  ]);
+  renderPanel(
+    [wind],
+    { legendPlacement: 'hidden', radialMax: 30, showMeanDirection: true },
+    { width: 294, height: 282 },
+    { from: dateTime(0), to: dateTime(43200000) }
+  );
+  expect(screen.getByTestId('windrose-coverage')).toHaveTextContent('16.7% covered');
+  expect(screen.getByTestId('windrose-mean')).toHaveAttribute('transform', expect.stringContaining('rotate(202.5)'));
+  expect(screen.getAllByTestId('windrose-overflow')).toHaveLength(2);
+  expect(screen.getByTestId('windrose-svg').outerHTML).not.toMatch(/NaN|Infinity/);
+});
+
+it('omits the mean for opposing winds and keeps the sectors distinct', () => {
+  const wind = frame([time([0, 1000, 2000, 3000]), speed([4, 4, 4, 4], 'velocityms'), dir([90, 270, 90, 270])]);
+  renderPanel(
+    [wind],
+    { showMeanDirection: true },
+    { width: 400, height: 300 },
+    { from: dateTime(0), to: dateTime(4000) }
+  );
+  expect(screen.queryByTestId('windrose-mean')).toBeNull();
+  expect(screen.getByTestId('windrose-coverage')).toHaveTextContent('100% covered');
+  expect(screen.queryByTestId('windrose-overflow')).toBeNull();
+});
+
+it.each([true, false])('flags isolated observations with unknown coverage in dark mode %p', (isDark) => {
+  const theme = useTheme2 as jest.Mock;
+  const original = theme.getMockImplementation()!;
+  theme.mockReturnValue({ isDark });
+  try {
+    renderPanel(
+      [frame([time([1000]), speed([3], 'velocityms'), dir([180])])],
+      { weighting: 'time', radialMode: 'linear' },
+      { width: 360, height: 220 },
+      { from: dateTime(0), to: dateTime(4000) }
+    );
+    expect(screen.getByTestId('windrose-coverage')).toHaveAttribute('fill', isDark ? '#ffbf69' : '#994500');
+    expect(screen.getByTestId('windrose-empty')).toHaveTextContent('No time support');
+  } finally {
+    theme.mockImplementation(original);
+  }
+});
+
+it('treats a short invalid series as zero coverage', () => {
+  renderPanel(
+    [frame([time([0]), speed([-1], 'velocityms'), dir([180])])],
+    { weighting: 'time' },
+    { width: 360, height: 220 },
+    { from: dateTime(0), to: dateTime(4000) }
+  );
+  expect(screen.getByTestId('windrose-coverage')).toHaveTextContent('0% covered');
+});

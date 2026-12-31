@@ -168,6 +168,8 @@ export function normalizeOptions(raw: unknown): NormalizedOptions {
     classCount: classCountOption(input.classCount),
     weighting: pick(input.weighting, WEIGHTINGS, defaults.weighting),
     maxGap: positiveNumber(input.maxGap),
+    radialMode: pick(input.radialMode, ['linear', 'area'] as const, defaults.radialMode),
+    showMeanDirection: input.showMeanDirection === true,
     radialMax,
     ringLabelAngle: ringLabelAngleOption(input.ringLabelAngle),
     compassLabels: pick(input.compassLabels, COMPASS_LABEL_LANGUAGES, defaults.compassLabels),

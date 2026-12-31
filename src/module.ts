@@ -206,6 +206,27 @@ export const plugin = new PanelPlugin<WindRoseOptions>(WindRosePanel)
         settings: { min: 0, placeholder: 'Auto' },
         showIf: (options) => options.weighting === 'time',
       })
+      .addRadio({
+        path: 'radialMode',
+        name: 'Frequency encoding',
+        category: [AXIS],
+        description:
+          'Area makes the coloured area proportional to frequency. Radius uses evenly spaced percentage rings.',
+        defaultValue: DEFAULT_OPTIONS.radialMode,
+        settings: {
+          options: [
+            { label: 'Area', value: 'area' },
+            { label: 'Radius', value: 'linear' },
+          ],
+        },
+      })
+      .addBooleanSwitch({
+        path: 'showMeanDirection',
+        name: 'Circular mean direction',
+        category: [AXIS],
+        description: 'Show a dashed bearing for the non-calm circular mean. R measures concentration from 0 to 1.',
+        defaultValue: DEFAULT_OPTIONS.showMeanDirection,
+      })
       .addNumberInput({
         path: 'radialMax',
         name: 'Radial axis maximum (%)',

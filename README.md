@@ -44,6 +44,31 @@ selection, including future forecasts, are excluded. Without timestamps the
 panel can only show the rows returned by the query. Use a range-aware query
 and remove panel time overrides to follow the dashboard picker.
 
+## Reading the rose
+
+The default **Area** scale makes the area of each coloured segment proportional
+to its share, including when a calm centre is shown. Select **Radius** for
+evenly spaced rings. Set the same **Radial axis maximum** on panels you want
+to compare. A triangle marks each sector above that limit. The tooltip keeps
+the full percentage.
+
+**Coverage** estimates how much of the selected window has usable data.
+Each valid observation covers at most one median sampling interval, cut short
+by the next timestamp, the window end or a shorter time-weighting gap limit.
+Overlapping stations count once for coverage. Calm readings need no direction.
+The estimate assumes a regular cadence and may miss systematic downsampling.
+Fewer than three distinct timestamps with usable data in a series leave
+its cadence uncertain. Amber indicates unknown coverage or coverage below
+80%. Hover the header for sample age and exclusions. In time mode, an isolated
+timestamp carries no duration within a selected window.
+
+Enable **Circular mean direction** to see a dashed line for the non-calm
+mean and the resultant length R in the statistics. R approaches 1 when
+bearings agree and 0 when they cancel. Equal south and southwest winds
+produce a 202.5° mean while retaining both sectors. Exactly opposing winds
+have no mean line. The mean is independent of wind speed and follows the
+selected sample or time weighting.
+
 ## Installation
 
 Build with Node.js 24.5 or later:

@@ -9,6 +9,8 @@ import { extractSeries } from './extract';
 import type { ObservationRange, WindStatistics } from './observations';
 import { selectTimeRange, windStatistics } from './observations';
 import { normalizeOptions } from './options';
+import type { WindProfile } from './profile';
+import { windProfile } from './profile';
 import type { Summary } from './summary';
 import { summarize } from './summary';
 import type { RadialScale } from './ticks';
@@ -23,6 +25,7 @@ export interface Analysis {
   classSet?: ClassSet;
   bin?: BinResult;
   summary?: Summary;
+  profile?: WindProfile;
   statistics?: WindStatistics;
   displayUnit: DisplayUnit;
   matrixPct: Float64Array;
@@ -99,12 +102,14 @@ function applyClasses(analysis: Analysis, options: WindRoseOptions, displayUnit:
 function applyWeights(
   analysis: Analysis,
   options: WindRoseOptions,
-  series: Extraction['series']
+  series: Extraction['series'],
+  end?: number
 ): Float64Array[] | undefined {
   const weighting = computeWeights(
     series.map((entry) => entry.time),
     options.weighting,
-    options.maxGap
+    options.maxGap,
+    end
   );
 
   if (weighting.note) {
@@ -178,7 +183,8 @@ export function analyze(
     const displayUnit = resolveDisplayUnit(options, extraction.inputUnit);
     analysis.displayUnit = displayUnit;
     const classSet = applyClasses(analysis, options, displayUnit);
-    const weights = applyWeights(analysis, options, extraction.series);
+    const weights = applyWeights(analysis, options, extraction.series, range?.to);
+    analysis.profile = windProfile(extraction.series, options, weights, range);
     applyBins(analysis, options, classSet.classes, weights);
     analysis.notes = [...new Set(analysis.notes)];
     analysis.warnings = [...new Set(analysis.warnings)];

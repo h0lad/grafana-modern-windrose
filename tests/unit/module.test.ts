@@ -37,6 +37,8 @@ describe('plugin registration', () => {
       'classCount',
       'weighting',
       'maxGap',
+      'radialMode',
+      'showMeanDirection',
       'radialMax',
       'ringLabelAngle',
       'compassLabels',

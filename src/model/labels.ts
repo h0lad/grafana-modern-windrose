@@ -106,8 +106,8 @@ function compassLabelsFor(count: number, input: LabelLayoutInput): CompassLabel[
 
   return Array.from({ length: count }, (_, index) => {
     const degrees = index * stepDegrees;
-    const [x, y] = polar(labelRadius, degrees);
     const text = compassName((index * 16) / count, input.language);
+    const [x, y] = polar(labelRadius + (text.length === 3 ? input.fontPx * 0.35 : 0), degrees);
     const placed = placeLabel(text, x, y, input.fontPx);
 
     return { ...placed, degrees, major: degrees % 90 === 0 };
@@ -215,8 +215,14 @@ export function layoutLabels(input: LabelLayoutInput): LabelLayout {
 
   const outermostRadius = Math.max(...input.rings.map((ring) => ring.radius));
   const placements = angles.map((angle) => ({ angle, rings: placeRingLabels(input, compass, angle) }));
-  const chosen =
-    placements.find((placement) => keepsOutermostRing(placement.rings, outermostRadius, input.fontPx)) ?? placements[0];
+  const available = placements.filter((placement) =>
+    keepsOutermostRing(placement.rings, outermostRadius, input.fontPx)
+  );
+  const weights = input.sectorWeights ?? [];
+  const chosen = available.reduce((best, candidate) => {
+    const noBusier = !weights.length || weightAtAngle(weights, candidate.angle) <= weightAtAngle(weights, best.angle);
+    return noBusier && candidate.rings.length > best.rings.length ? candidate : best;
+  }, available[0] ?? placements[0]);
 
   return { compass, ringAngle: chosen.angle, rings: chosen.rings };
 }
