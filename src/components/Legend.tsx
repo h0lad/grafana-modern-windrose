@@ -374,7 +374,7 @@ export const Legend: React.FC<LegendProps> = ({ analysis, colors, width, height,
             ) : (
               <div>{content.compactSummary}</div>
             ))}
-          <Notes analysis={analysis} />
+          {analysis.options.showNotes && <Notes analysis={analysis} />}
         </div>
       )}
     </div>

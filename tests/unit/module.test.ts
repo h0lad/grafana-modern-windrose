@@ -47,6 +47,7 @@ describe('plugin registration', () => {
       'compassLabels',
       'legendPlacement',
       'showStatistics',
+      'showNotes',
       'palette',
       'speedColorInterpolation',
       'speedColors',

@@ -70,7 +70,7 @@ describe('WindRosePanel rendering', () => {
   });
 
   it('preserves warning messages when statistics are hidden', () => {
-    renderPanel([goodFrame], { showStatistics: false, sectors: 7 }, { width: 1000, height: 500 });
+    renderPanel([goodFrame], { showNotes: true, showStatistics: false, sectors: 7 }, { width: 1000, height: 500 });
     expect(screen.getByTestId('windrose-warning')).toHaveTextContent('sector count 7 is not supported');
     expect(screen.queryByRole('table', { name: 'Wind statistics' })).not.toBeInTheDocument();
     expect(screen.getByTestId('windrose-summary')).not.toHaveTextContent('Mean:');
@@ -92,7 +92,12 @@ describe('WindRosePanel rendering', () => {
     expect(fills.every((fill) => fill?.startsWith('#'))).toBe(true);
   });
   it('limits the displayed statistics to the selected time range', () => {
-    renderPanel([goodFrame], {}, { width: 1000, height: 500 }, { from: dateTime(60_000), to: dateTime(180_000) });
+    renderPanel(
+      [goodFrame],
+      { showStatistics: true },
+      { width: 1000, height: 500 },
+      { from: dateTime(60_000), to: dateTime(180_000) }
+    );
     const summary = screen.getByTestId('windrose-summary');
     expect(summary).toHaveTextContent('Mean: 5.2 m/s');
     expect(summary).toHaveTextContent('Min: 2 m/s');
@@ -102,7 +107,7 @@ describe('WindRosePanel rendering', () => {
     expect(summary).not.toHaveTextContent('Last');
   });
   it('renders the svg with one group per sector and the legend', () => {
-    renderPanel([goodFrame], {}, { width: 1000, height: 500 });
+    renderPanel([goodFrame], { showStatistics: true }, { width: 1000, height: 500 });
     expect(screen.getByTestId('windrose-svg')).toBeInTheDocument();
     expect(screen.getAllByTestId('windrose-sector')).toHaveLength(16);
     expect(screen.getByTestId('windrose-legend')).toHaveTextContent('Calm (< 0.5 m/s)');
@@ -168,13 +173,13 @@ describe('WindRosePanel rendering', () => {
   });
 
   it('hides the legend but still shows warnings', () => {
-    renderPanel([frame([speed([1]), dir([2])])], { legendPlacement: 'hidden' });
+    renderPanel([frame([speed([1]), dir([2])])], { showNotes: true, legendPlacement: 'hidden' });
     expect(screen.queryByTestId('windrose-legend')).not.toBeInTheDocument();
     expect(screen.getByTestId('windrose-note')).toHaveTextContent(/assumes m\/s/);
   });
 
   it('shows exclude-calm and weighting notes', () => {
-    renderPanel([goodFrame], { calmDisplay: 'exclude', weighting: 'time' });
+    renderPanel([goodFrame], { showNotes: true, calmDisplay: 'exclude', weighting: 'time' });
     expect(screen.getByTestId('windrose-legend')).toHaveTextContent('excluded from the percentages');
     expect(screen.getByTestId('windrose-legend')).toHaveTextContent('weighted by the time');
   });
@@ -211,12 +216,12 @@ describe('WindRosePanel failure injection', () => {
   });
 
   it('shows invalid-speed counts for all-null data', () => {
-    renderPanel([frame([speed([null, null]), dir([null, null])])]);
+    renderPanel([frame([speed([null, null]), dir([null, null])])], { showStatistics: true });
     expect(screen.getByTestId('windrose-summary')).toHaveTextContent('2 samples with invalid speed excluded');
   });
 
   it('shows missing-direction counts', () => {
-    renderPanel([frame([speed([5, 5], 'velocityms'), dir(['N', ''])])]);
+    renderPanel([frame([speed([5, 5], 'velocityms'), dir(['N', ''])])], { showStatistics: true });
     expect(screen.getByTestId('windrose-summary')).toHaveTextContent('2 samples with no usable direction excluded');
   });
 
@@ -242,7 +247,7 @@ describe('WindRosePanel failure injection', () => {
   });
 
   it.each(['a,,3', '5,2', '-1,4'])('shows a warning for invalid custom breaks %p', (customBreaks) => {
-    renderPanel([goodFrame], { classMode: 'custom', customBreaks });
+    renderPanel([goodFrame], { showNotes: true, classMode: 'custom', customBreaks });
     expect(screen.getAllByTestId('windrose-warning')[0]).toHaveTextContent(/custom class breaks/);
   });
 
@@ -252,7 +257,7 @@ describe('WindRosePanel failure injection', () => {
   });
 
   it.each([7, 0, 99])('renders 16 sectors and warns for unsupported sectors %p', (sectors) => {
-    renderPanel([goodFrame], { sectors });
+    renderPanel([goodFrame], { showNotes: true, sectors });
     expect(screen.getAllByTestId('windrose-sector')).toHaveLength(16);
     expect(screen.getAllByTestId('windrose-warning')[0]).toHaveTextContent(/sector count .* is not supported/);
   });
@@ -277,7 +282,7 @@ describe('WindRosePanel failure injection', () => {
 describe('WindRosePanel display unit', () => {
   it('shows no m/s text anywhere in a km/h panel', () => {
     const kmh = frame([speed([0.1, 2, 4.5, 9, 30], 'velocitykmh'), dir([0, 0, 90, 180, 350])]);
-    const { container } = renderPanel([kmh]);
+    const { container } = renderPanel([kmh], { showStatistics: true });
     expect(container.textContent).not.toContain('m/s');
     expect(screen.getByTestId('windrose-legend')).toHaveTextContent('km/h');
   });
@@ -351,7 +356,7 @@ describe('WindRosePanel runtime faults', () => {
     const f = frame([speed([0], 'velocityms'), dir([0])]);
     (f.fields[0] as { values: unknown }).values = { length: 1, get: () => 5 };
     (f.fields[1] as { values: unknown }).values = { length: 1, get: () => 0 };
-    renderPanel([f]);
+    renderPanel([f], { showStatistics: true });
     expect(screen.getByTestId('windrose-summary')).toHaveTextContent('Mean: 5 m/s');
   });
 
@@ -422,6 +427,7 @@ it('uses configured speed bands exactly at their physical limits', () => {
   const { container } = renderPanel(
     [f],
     {
+      showStatistics: true,
       palette: 'speedStops',
       speedColors: [
         { from: 0, color: '#00ff00' },
@@ -473,7 +479,7 @@ it('recomputes sectors and statistics when Last changes on the same table with a
   ];
   const props = {
     data: { series, state: 'Done' },
-    options: {},
+    options: { showStatistics: true },
     width: 1000,
     height: 500,
     id: 1,
@@ -641,4 +647,16 @@ it.each([true, false])('flags missing gust speeds in dark mode %p', (isDark) => 
   } finally {
     theme.mockImplementation(original);
   }
+});
+
+it.each(['right', 'bottom', 'hidden'] as const)('hides the footer by default with the %s legend', (legendPlacement) => {
+  renderPanel([frame([speed([4]), dir([0])])], { legendPlacement }, { width: 950, height: 600 });
+  expect(screen.queryByTestId('windrose-summary')).toBeNull();
+  expect(screen.queryByTestId('windrose-notes')).toBeNull();
+  expect(screen.getByTestId('windrose-svg')).toBeVisible();
+});
+it('keeps diagnostics off when only statistics are enabled', () => {
+  renderPanel([frame([speed([4]), dir([0])])], { showStatistics: true }, { width: 950, height: 600 });
+  expect(screen.getByTestId('windrose-summary')).toHaveTextContent('Mean:');
+  expect(screen.queryByTestId('windrose-notes')).toBeNull();
 });

@@ -77,7 +77,17 @@ test.describe('wind rose panel', () => {
   }) => {
     const dashboard = await readProvisionedDashboard({ fileName: DASHBOARD_FILE });
     const panelEditPage = await gotoPanelEditPage({ dashboard, id: PANEL_IDS.unitFallback });
-    await expect(panelEditPage.panel.locator.getByTestId('windrose-summary')).toContainText('assumes m/s');
+    const panel = panelEditPage.panel.locator;
+    await expect(panel.getByTestId('windrose-svg')).toBeVisible();
+    const notes = panel.getByTestId('windrose-notes');
+    await expect(notes).toHaveCount(0);
+    const group = panelEditPage.getCustomOptions('Legend & colors');
+    await group.expand();
+    const toggle = group.getSwitch('Show notes and warnings');
+    await toggle.check();
+    await expect(notes).toContainText('assumes m/s');
+    await toggle.uncheck();
+    await expect(notes).toHaveCount(0);
   });
 
   test('shows the no data message from PanelDataErrorView', async ({ gotoPanelEditPage, readProvisionedDashboard }) => {

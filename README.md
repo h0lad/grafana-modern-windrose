@@ -20,7 +20,12 @@ Wind rose panel for Grafana 10.4 and later.
 | Weighting  | Count samples or weight by elapsed time, with an optional gap limit                                     |
 | Calm       | Threshold (0.5 m/s by default), shown in the center or excluded                                         |
 | Layout     | Number of sectors, radial maximum, ring label angle and legend position                                 |
-| Statistics | Show or hide the statistics block                                                                       |
+| Statistics | Statistics and notes are off by default                                                                       |
+
+In **Legend & colors**, turn on **Show statistics** for wind statistics
+or **Show notes and warnings** for diagnostic text. With the legend hidden,
+enabled notes appear below the rose. Both switches default to off.
+Existing explicit settings are preserved. Panel errors remain visible.
 
 ## Data format
 

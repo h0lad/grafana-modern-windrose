@@ -169,7 +169,7 @@ describe('Legend', () => {
     expect(screen.queryAllByTestId('windrose-class-range')).toHaveLength(0);
   });
   it('lists the calm row, all seven classes with shares and the summary', () => {
-    renderLegend(sampleAnalysis(), 300, 500);
+    renderLegend(sampleAnalysis({ showStatistics: true }), 300, 500);
     expect(screen.getByTestId('windrose-legend-calm')).toHaveTextContent('20 %');
     const rows = screen.getAllByTestId('windrose-legend-row');
     expect(rows).toHaveLength(7);
@@ -210,7 +210,7 @@ describe('Legend degradation', () => {
   });
 
   it('hides empty classes and shows the one-line summary when space is short', () => {
-    renderLegend(sampleAnalysis(), 400, 150);
+    renderLegend(sampleAnalysis({ showStatistics: true }), 400, 150);
     const rows = screen.getAllByTestId('windrose-legend-row');
     expect(rows.length).toBeLessThan(7);
     rows.forEach((row) => expect(row).not.toHaveTextContent(/\b0 %/));

@@ -299,6 +299,13 @@ export const plugin = new PanelPlugin<WindRoseOptions>(WindRosePanel)
         category: [LEGEND],
         defaultValue: DEFAULT_OPTIONS.showStatistics,
       })
+      .addBooleanSwitch({
+        path: 'showNotes',
+        name: 'Show notes and warnings',
+        description: 'Show data and configuration notes below the legend or below the rose when the legend is hidden.',
+        category: [LEGEND],
+        defaultValue: DEFAULT_OPTIONS.showNotes,
+      })
       .addSelect({
         path: 'palette',
         name: 'Colors',

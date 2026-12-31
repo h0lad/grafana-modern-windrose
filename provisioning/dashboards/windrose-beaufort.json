@@ -27,6 +27,7 @@
         "overrides": []
       },
       "options": {
+        "showStatistics": true,
         "extendBeaufort": true
       },
       "targets": [
@@ -60,6 +61,7 @@
         "overrides": []
       },
       "options": {
+        "showStatistics": true,
         "extendBeaufort": true,
         "beaufortMax": 10
       },
@@ -94,6 +96,7 @@
         "overrides": []
       },
       "options": {
+        "showStatistics": true,
         "extendBeaufort": true,
         "displayUnit": "km/h"
       },

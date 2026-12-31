@@ -365,7 +365,7 @@ export function legendContent(analysis: Analysis): LegendContent {
     summary: analysis.options.showStatistics ? summaryMetrics(analysis, labels) : [],
     statistics: analysis.options.showStatistics ? statisticMetrics(analysis, labels) : [],
     compactSummary: analysis.options.showStatistics ? compactSummary(analysis, labels) : '',
-    notes: [...analysis.warnings, ...analysis.notes],
+    notes: analysis.options.showNotes ? [...analysis.warnings, ...analysis.notes] : [],
     unit: analysis.displayUnit === 'bft' ? 'm/s' : analysis.displayUnit,
   };
 }

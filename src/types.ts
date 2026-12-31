@@ -50,6 +50,7 @@ export interface WindRoseOptions {
 
   legendPlacement: LegendPlacement;
   showStatistics: boolean;
+  showNotes: boolean;
   palette: PaletteMode;
   speedColors: SpeedColor[];
   speedColorInterpolation: ColorInterpolation;
@@ -85,7 +86,8 @@ export const DEFAULT_OPTIONS: WindRoseOptions = {
   compassLabels: 'en',
 
   legendPlacement: 'right',
-  showStatistics: true,
+  showStatistics: false,
+  showNotes: false,
   palette: 'blue',
   speedColors: DEFAULT_SPEED_COLORS,
   speedColorInterpolation: 'steps',

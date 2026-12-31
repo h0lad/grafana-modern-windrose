@@ -26,7 +26,10 @@
         },
         "overrides": []
       },
-      "options": {},
+      "options": {
+        "showStatistics": true,
+        "showNotes": true
+      },
       "targets": [
         {
           "datasource": {
@@ -57,7 +60,10 @@
         },
         "overrides": []
       },
-      "options": {},
+      "options": {
+        "showStatistics": true,
+        "showNotes": true
+      },
       "targets": [
         {
           "datasource": {
@@ -96,7 +102,10 @@
         },
         "overrides": []
       },
-      "options": {},
+      "options": {
+        "showStatistics": true,
+        "showNotes": true
+      },
       "targets": [
         {
           "datasource": {
@@ -127,7 +136,10 @@
         },
         "overrides": []
       },
-      "options": {},
+      "options": {
+        "showStatistics": true,
+        "showNotes": true
+      },
       "targets": [
         {
           "datasource": {

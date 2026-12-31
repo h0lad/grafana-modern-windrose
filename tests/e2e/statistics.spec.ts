@@ -59,3 +59,22 @@ test('shows selected-range extrema and a distinct recent prevailing sector witho
   expect(legend.contentHeight).toBeLessThanOrEqual(legend.height);
   expect(legend.contentWidth).toBeLessThanOrEqual(legend.width);
 });
+
+test('keeps statistics off by default and toggles them in the editor', async ({
+  gotoPanelEditPage,
+  readProvisionedDashboard,
+}) => {
+  const dashboard = await readProvisionedDashboard({ fileName: 'windrose-layout.json' });
+  const editor = await gotoPanelEditPage({ dashboard, id: '1' });
+  const panel = editor.panel.locator;
+  await expect(panel.getByTestId('windrose-svg')).toBeVisible();
+  const footer = panel.getByTestId('windrose-summary');
+  await expect(footer).toHaveCount(0);
+  const group = editor.getCustomOptions('Legend & colors');
+  await group.expand();
+  const stats = group.getSwitch('Show statistics');
+  await stats.check();
+  await expect(footer).toContainText('Mean:');
+  await stats.uncheck();
+  await expect(footer).toHaveCount(0);
+});

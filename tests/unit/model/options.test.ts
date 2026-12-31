@@ -8,9 +8,11 @@ import { computeWeights, timeWeights } from '../../../src/model/weighting';
 
 describe('statistics visibility', () => {
   it.each([undefined, null, 'false', 0])(
-    'keeps statistics visible for an absent or invalid setting %p',
+    'hides statistics and notes for an absent or invalid setting %p',
     (showStatistics) => {
-      expect(normalizeOptions({ showStatistics }).options.showStatistics).toBe(true);
+      const { options } = normalizeOptions({ showStatistics, showNotes: showStatistics });
+      expect(options.showStatistics).toBe(false);
+      expect(options.showNotes).toBe(false);
     }
   );
 

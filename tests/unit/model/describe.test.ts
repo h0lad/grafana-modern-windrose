@@ -42,7 +42,13 @@ describe('accessible wind descriptions', () => {
   });
 
   it('keeps warnings, notes and the selected unit in legend content', () => {
-    const analysis = sampleAnalysis({ displayUnit: 'km/h', classMode: 'custom', customBreaks: 'invalid' });
+    const analysis = sampleAnalysis({
+      showNotes: true,
+      showStatistics: true,
+      displayUnit: 'km/h',
+      classMode: 'custom',
+      customBreaks: 'invalid',
+    });
     const content = legendContent(analysis);
     expect(content.unit).toBe('km/h');
     expect(content.notes).toEqual([...analysis.warnings, ...analysis.notes]);
@@ -51,8 +57,18 @@ describe('accessible wind descriptions', () => {
   });
 
   it('hides all visible statistics while preserving legend classes, diagnostics and accessible descriptions', () => {
-    const visible = sampleAnalysis({ classMode: 'custom', customBreaks: 'invalid' });
-    const hidden = sampleAnalysis({ classMode: 'custom', customBreaks: 'invalid', showStatistics: false });
+    const visible = sampleAnalysis({
+      showNotes: true,
+      showStatistics: true,
+      classMode: 'custom',
+      customBreaks: 'invalid',
+    });
+    const hidden = sampleAnalysis({
+      classMode: 'custom',
+      customBreaks: 'invalid',
+      showNotes: true,
+      showStatistics: false,
+    });
     expect(legendContent(hidden)).toEqual({
       ...legendContent(visible),
       summary: [],
@@ -79,7 +95,7 @@ describe('accessible wind descriptions', () => {
 
 describe('equally frequent directions', () => {
   it('names every prevailing sector without presenting the first as the unique winner', () => {
-    const analysis = analyze([frame([speed([2, 4], 'velocityms'), dir([0, 90])])], {});
+    const analysis = analyze([frame([speed([2, 4], 'velocityms'), dir([0, 90])])], { showStatistics: true });
     expect(summaryLines(analysis, 'en')).toEqual(['Mean: 3 m/s', 'Prevailing: N / E (50 % each)']);
     expect(legendContent(analysis).compactSummary).toBe('mean 3 m/s · N / E 50 % each');
   });

@@ -122,7 +122,9 @@ describe('calm label in the display unit', () => {
 
 describe('legendContent', () => {
   it('provides full and compact legend texts', () => {
-    const a = analyze([minuteFrame([0.1, 2, 4, 6, 9, 5], [0, 0, 90, 90, 90, NaN], 'velocityms')], {});
+    const a = analyze([minuteFrame([0.1, 2, 4, 6, 9, 5], [0, 0, 90, 90, 90, NaN], 'velocityms')], {
+      showStatistics: true,
+    });
     const content = legendContent(a);
     expect(content.rows).toHaveLength(7);
     expect(content.rows[0]).toMatchObject({ full: '0.5–3.4 m/s · Bft 1–2', compact: 'Bft 1–2', share: '20 %' });
@@ -132,7 +134,7 @@ describe('legendContent', () => {
   });
 
   it('handles analyses without bins and Beaufort display', () => {
-    const empty = legendContent(analyze([], {}));
+    const empty = legendContent(analyze([], { showStatistics: true }));
     expect(empty).toMatchObject({ rows: [], compactSummary: '', summary: [] });
     const bft = legendContent(
       analyze([minuteFrame([4], [0], 'velocityms')], { displayUnit: 'bft', calmDisplay: 'exclude' })
@@ -142,7 +144,7 @@ describe('legendContent', () => {
   });
 
   it('omits speeds when none are valid', () => {
-    const content = legendContent(analyze([minuteFrame([null], [0])], {}));
+    const content = legendContent(analyze([minuteFrame([null], [0])], { showStatistics: true }));
     expect(content.compactSummary).toBe('1 excluded');
   });
 });

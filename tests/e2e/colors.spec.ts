@@ -204,7 +204,10 @@ test('updates custom colors and switching palette in the editor without reloadin
 }) => {
   await page.setViewportSize({ width: 1920, height: 1200 });
   const dashboard = await readProvisionedDashboard({ fileName: 'windrose.json' });
-  await configure(page, dashboard.uid, variants[0]);
+  await configure(page, dashboard.uid, {
+    ...variants[0],
+    options: { ...variants[0].options, showStatistics: true, showNotes: true },
+  });
   const editor = await gotoPanelEditPage({ dashboard, id: '1' });
   await editor.goto({ queryParams: new URLSearchParams({ from: String(START), to: String(END) }) });
   const group = editor.getCustomOptions('Legend & colors');
@@ -239,7 +242,10 @@ test('edits physical speed colors and presets directly without changing their me
 }) => {
   await page.setViewportSize({ width: 1920, height: 1300 });
   const dashboard = await readProvisionedDashboard({ fileName: 'windrose.json' });
-  await configure(page, dashboard.uid, variants[0]);
+  await configure(page, dashboard.uid, {
+    ...variants[0],
+    options: { ...variants[0].options, showStatistics: true, showNotes: true },
+  });
   const editor = await gotoPanelEditPage({ dashboard, id: '1' });
   await editor.goto({ queryParams: new URLSearchParams({ from: String(START), to: String(END) }) });
   const group = editor.getCustomOptions('Legend & colors');

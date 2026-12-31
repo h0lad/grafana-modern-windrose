@@ -177,6 +177,7 @@ export function normalizeOptions(raw: unknown): NormalizedOptions {
     ringLabelAngle: ringLabelAngleOption(input.ringLabelAngle),
     compassLabels: pick(input.compassLabels, COMPASS_LABEL_LANGUAGES, defaults.compassLabels),
     legendPlacement: pick(input.legendPlacement, LEGEND_PLACEMENTS, defaults.legendPlacement),
+    showNotes: input.showNotes === true,
     showStatistics: typeof input.showStatistics === 'boolean' ? input.showStatistics : defaults.showStatistics,
     palette: pick(input.palette, PALETTES, defaults.palette),
     speedColors,

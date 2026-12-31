@@ -211,7 +211,8 @@ const PanelBody: React.FC<PanelProps<WindRoseOptions>> = ({
     return <div className={styles.root} style={rootStyle} data-testid="windrose-root" />;
   }
 
-  const showNotesOnly = layout.legend === 'hidden' && analysis.options.legendPlacement === 'hidden';
+  const showNotesOnly =
+    analysis.options.showNotes && layout.legend === 'hidden' && analysis.options.legendPlacement === 'hidden';
   const rootClassName = [styles.root, layout.legend === 'bottom' ? styles.rootBottom : ''].join(' ').trim();
   const legendWidth = Math.min(layout.legend === 'right' ? layout.legendW : layout.plotW, legendMaxWidth);
   const legendHeight = layout.legend === 'bottom' ? layout.legendH : layout.plotH;
