@@ -146,3 +146,69 @@ describe('legendContent', () => {
     expect(content.compactSummary).toBe('1 excluded');
   });
 });
+
+it('uses the speed field unit for unlabelled gusts and preserves the original frequency matrix', () => {
+  const base = [time([0, 1000, 2000]), speed([18, 0, 36], 'velocitykmh'), dir([180, 0, 225])];
+  const control = analyze([frame(base)], {});
+  const result = analyze([frame([speed([36, null, 72], undefined, 'gust'), ...base])], { gustField: 'gust' });
+  expect(result.profile?.gusts).toMatchObject({ count: 2, min: 10, median: 15, max: 20 });
+  expect(result.matrixPct).toEqual(control.matrixPct);
+  expect(result.calmPct).toEqual(control.calmPct);
+});
+
+it('counts coincident gusts by their own bearing, excluding absent and out-of-range observations', () => {
+  const settings = {
+    gustRose: true,
+    gustField: 'peak',
+    gustDirectionField: 'bearing',
+    weighting: 'time',
+    displayUnit: 'bft',
+  };
+  const data = frame([
+    time([0, 0, 0, 1, 100, 101, 102, 103, 104]),
+    speed([11, 13, 16, 10, 9, 10, 0, 12, 10], undefined, 'peak'),
+    dir([360, 90, 225, 0, null, 361, 90, -1, 90], 'bearing'),
+    dir(Array(9).fill(180)),
+  ]);
+  const result = analyze([data], settings, undefined, { from: 0, to: 103 });
+  expect(result.weighting).toBe('samples');
+  expect(result.summary).toMatchObject({ sectored: 4, missingDirection: 3, calm: 1 });
+  expect([0, 4, 10].map((i) => result.sectorPct[i])).toEqual([50, 25, 25]);
+  expect(result.displayUnit).toBe('m/s');
+  expect(ariaSummary(result, 'en')).toContain('4 included');
+  expect(analyze([data], { ...settings, gustDirectionField: 'unknown' }).status).toBe('no-fields');
+  expect(analyze([data], { ...settings, gustDirectionField: 'peak' }).status).toBe('no-fields');
+  expect(analyze([data], { ...settings, directionField: 'bearing' }).status).toBe('no-fields');
+  expect(analyze([data], { ...settings, speedField: 'peak' }).status).toBe('no-fields');
+  expect(analyze([data], { ...settings, gustField: 'time' }).status).toBe('no-fields');
+  expect(analyze([data], { ...settings, gustDirectionField: 'time' }).status).toBe('no-fields');
+  expect(analyze([data], { ...settings, gustField: '' }).status).toBe('no-fields');
+});
+
+it('refuses ambiguous gust columns and never uses an unrelated direction when a row is short', () => {
+  const options = { gustRose: true, gustField: 'peak', gustDirectionField: 'bearing' };
+  const gust = speed([150, 150.01, NaN, -999, 0, 9, 10], undefined, 'peak');
+  const bearing = dir([360, 0, 90, 90, 90, 359.99], 'bearing');
+  expect(analyze([frame([gust, bearing, bearing])], options).status).toBe('no-fields');
+  const model = analyze([frame([gust, bearing, dir(Array(7).fill(90))])], options);
+  expect(model.summary).toMatchObject({ sectored: 2, calm: 1, invalidSpeed: 3, missingDirection: 1 });
+  expect(model.sectorPct[0]).toBe(100);
+});
+it('counts thousands of simultaneous bearings with constant report weights', () => {
+  const n = 5000;
+  const model = analyze(
+    [
+      frame([
+        time(Array(n).fill(1000)),
+        speed(Array(n).fill(12), undefined, 'peak'),
+        dir(
+          Array.from({ length: n }, (_, i) => (i % 4) * 90),
+          'bearing'
+        ),
+      ]),
+    ],
+    { gustRose: true, gustField: 'peak', gustDirectionField: 'bearing', weighting: 'time', sectors: 4 }
+  );
+  expect(Array.from(model.sectorPct)).toEqual([25, 25, 25, 25]);
+  expect(model.summary?.sectored).toBe(n);
+});

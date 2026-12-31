@@ -151,6 +151,9 @@ export function normalizeOptions(raw: unknown): NormalizedOptions {
   const options: WindRoseOptions = {
     optionsVersion: OPTIONS_VERSION,
     timeField: stringOption(input.timeField, defaults.timeField),
+    gustDirectionField: stringOption(input.gustDirectionField, defaults.gustDirectionField),
+    gustRose: input.gustRose === true,
+    gustField: stringOption(input.gustField, defaults.gustField),
     speedField: stringOption(input.speedField, defaults.speedField),
     directionField: stringOption(input.directionField, defaults.directionField),
     directionConvention: pick(input.directionConvention, DIRECTION_CONVENTIONS, defaults.directionConvention),

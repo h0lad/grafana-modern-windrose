@@ -125,3 +125,10 @@ it('uses nominal cadence when time weighting has no explicit gap limit', () => {
     25
   );
 });
+
+it('ignores malformed gusts, preserves calm and interpolates sample quartiles', () => {
+  const wind = { ...samples([1, 2, 3, 4, 5, 6, 7]), gustMs: Float64Array.of(0, NaN, 151, 5, 10, 15, -2) };
+  const result = windProfile([wind], options);
+  expect(result.gusts).toEqual({ count: 4, min: 0, lower: 3.75, median: 7.5, upper: 11.25, max: 15 });
+  expect(result.meanDirection).toBe(180);
+});

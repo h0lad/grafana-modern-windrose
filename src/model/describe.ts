@@ -254,6 +254,9 @@ export function statisticLines(analysis: Analysis, labels: CompassLabels): strin
 }
 
 export function ariaSummary(analysis: Analysis, labels: CompassLabels): string {
+  if (analysis.options.gustRose) {
+    return 'Gust rose, percentage of directed reports. ' + analysis.summary!.sectored + ' included.';
+  }
   const lines = [...summaryLines(analysis, labels), ...statisticLines(analysis, labels)];
   const direction =
     analysis.options.directionConvention === 'to'

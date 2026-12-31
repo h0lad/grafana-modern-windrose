@@ -557,3 +557,88 @@ it('treats a short invalid series as zero coverage', () => {
   );
   expect(screen.getByTestId('windrose-coverage')).toHaveTextContent('0% covered');
 });
+
+it.each([true, false])('keeps gusts separate from wind direction and speed in dark mode %p', (isDark) => {
+  const theme = useTheme2 as jest.Mock;
+  const original = theme.getMockImplementation()!;
+  theme.mockReturnValue({ isDark });
+  try {
+    const wind = frame([
+      time([0, 1000, 2000, 3000, 4000, 5000]),
+      speed([144, 18, 36, 54, 72, -1], 'velocitykmh', 'gust'),
+      speed([2, 2, 2, 2, 2, 2], 'velocityms'),
+      dir([90, 90, 90, 90, 90, 90]),
+    ]);
+    renderPanel(
+      [wind],
+      { gustField: 'gust', displayUnit: 'm/s', legendPlacement: 'hidden' },
+      { width: 375, height: 390 },
+      { from: dateTime(1000), to: dateTime(5000) }
+    );
+    const distribution = screen.getByTestId('gust-distribution');
+    expect(distribution).toHaveTextContent('Gust reports · n=4');
+    expect(distribution).toHaveTextContent('Median 12.5 m/s');
+    expect(distribution).toHaveTextContent('Max 20 m/s');
+    expect(screen.getAllByTestId('windrose-sector')[4]).toHaveAccessibleName(/100 %/);
+  } finally {
+    theme.mockImplementation(original);
+  }
+});
+
+it('shows missing gusts without substituting ordinary wind', () => {
+  renderPanel([goodFrame], { gustField: 'absent' });
+  expect(screen.getByText('No gust reports')).toBeInTheDocument();
+});
+
+it('keeps zero gusts on compact panels and avoids a Beaufort conversion of peaks', () => {
+  const wind = frame([speed([3, 5]), dir([90, 90]), speed([0, null], undefined, 'gust')]);
+  renderPanel(
+    [wind],
+    { gustField: 'gust', inputUnit: 'm/s', displayUnit: 'bft', legendPlacement: 'hidden' },
+    { width: 230, height: 250 }
+  );
+  expect(screen.getByTestId('gust-distribution')).toHaveAccessibleName('Gusts · Max 0 m/s');
+  expect(screen.getByTestId('windrose-svg').outerHTML).not.toMatch(/NaN|Infinity/);
+});
+
+it.each([200, 400])('labels the separate gust rose at %p px', (width) => {
+  renderPanel(
+    [frame([speed([4, 8, null, 3], undefined, 'peak'), dir([0, 90, 120, null], 'bearing')])],
+    { gustRose: true, gustField: 'peak', gustDirectionField: 'bearing', legendPlacement: 'hidden', classMode: 'equal' },
+    { width, height: 360 }
+  );
+  expect(screen.getByTestId('windrose-svg')).toHaveTextContent('n=2/3');
+  if (width === 400) {
+    expect(screen.getByTestId('windrose-svg')).toHaveTextContent('Invalid speeds 1');
+  }
+  expect(screen.queryByTestId('gust-distribution')).toBeNull();
+});
+
+it.each([
+  [0, 'No directed gusts'],
+  [-999, 'No valid gusts'],
+] as const)('uses a readable gust empty state with speed %p', (v, message) => {
+  renderPanel(
+    [frame([speed([v], undefined, 'peak'), dir([null], 'bearing')])],
+    { gustRose: true, gustField: 'peak', gustDirectionField: 'bearing', legendPlacement: 'hidden' },
+    { width: 135, height: 240 }
+  );
+  expect(screen.getByTestId('windrose-empty')).toHaveTextContent(message);
+  expect(Number(screen.getByTestId('windrose-empty').getAttribute('font-size'))).toBeGreaterThanOrEqual(10);
+});
+
+it.each([true, false])('flags missing gust speeds in dark mode %p', (isDark) => {
+  const theme = useTheme2 as jest.Mock;
+  const original = theme.getMockImplementation()!;
+  theme.mockReturnValue({ isDark });
+  try {
+    renderPanel(
+      [frame([speed([12, -999], undefined, 'peak'), dir([360, -999], 'bearing')])],
+      { gustRose: true, gustField: 'peak', gustDirectionField: 'bearing', legendPlacement: 'hidden' },
+      { width: 450, height: 420 }
+    );
+    expect(screen.getByText(/Invalid speeds 1/)).toHaveAttribute('fill', isDark ? '#ffbf69' : '#994500');
+  } finally {
+    theme.mockImplementation(original);
+  }
+});

@@ -170,6 +170,18 @@ export function analyze(
 ): Analysis {
   const normalized = normalizeOptions(rawOptions);
   const options = normalized.options;
+  if (options.gustRose) {
+    Object.assign(options, {
+      weighting: 'samples',
+      calmDisplay: 'exclude',
+      calmThreshold: 0,
+      showStatistics: false,
+      showMeanDirection: false,
+    });
+    if (options.displayUnit === 'bft') {
+      options.displayUnit = 'm/s';
+    }
+  }
   const analysis = emptyAnalysis(options);
   try {
     const extraction = extractSeries(frames, options, displayNameFn);
@@ -179,9 +191,15 @@ export function analyze(
     }
 
     extraction.series = selectTimeRange(extraction.series, range);
-    applyStatistics(analysis, options, range);
+    if (!options.gustRose) {
+      applyStatistics(analysis, options, range);
+    }
     const displayUnit = resolveDisplayUnit(options, extraction.inputUnit);
     analysis.displayUnit = displayUnit;
+    if (options.gustRose && options.classMode === 'beaufort') {
+      options.classMode = 'equal';
+      options.classStep = ({ 'm/s': 3, 'km/h': 10, kn: 6, mph: 7 } as Record<string, number>)[displayUnit];
+    }
     const classSet = applyClasses(analysis, options, displayUnit);
     const weights = applyWeights(analysis, options, extraction.series, range?.to);
     analysis.profile = windProfile(extraction.series, options, weights, range);

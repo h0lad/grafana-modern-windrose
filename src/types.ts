@@ -20,6 +20,9 @@ export interface WindRoseOptions {
   optionsVersion: number;
   timeField: string;
   speedField: string;
+  gustField: string;
+  gustDirectionField: string;
+  gustRose: boolean;
   directionField: string;
   directionConvention: DirectionConvention;
   sectors: number;
@@ -58,6 +61,9 @@ export const DEFAULT_OPTIONS: WindRoseOptions = {
   optionsVersion: OPTIONS_VERSION,
   timeField: '',
   speedField: '',
+  gustField: '',
+  gustDirectionField: '',
+  gustRose: false,
   directionField: '',
   directionConvention: 'from',
   sectors: 16,

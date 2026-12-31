@@ -43,6 +43,11 @@ describe('every option field with hostile values', () => {
     'copes with %s = %s',
     (key, _label, value) => {
       const analysis = analyze([goodFrame], { [key]: value });
+      if (key === 'gustRose' && value === true) {
+        expect(analysis.status).toBe('no-fields');
+        expect(analysis.message).toMatch(/gust direction/);
+        return;
+      }
       expect(analysis.status).toBe('ok');
       expectConsistent(analysis);
     }

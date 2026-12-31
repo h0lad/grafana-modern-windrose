@@ -10,6 +10,7 @@ export interface WindProfile {
   coverage?: number;
   ageMs?: number;
   usable: number;
+  gusts?: { count: number; min: number; lower: number; median: number; upper: number; max: number };
   meanDirection?: number;
   concentration?: number;
   deviation?: number;
@@ -32,6 +33,7 @@ export function windProfile(
   weights?: Float64Array[],
   range?: ObservationRange
 ): WindProfile {
+  const gusts: number[] = [];
   const profile: WindProfile = { usable: 0 };
   const intervals: Array<[number, number]> = [];
   let latest = -Infinity;
@@ -42,6 +44,13 @@ export function windProfile(
   const timed = range && Number.isFinite(range.to - range.from) && range.to > range.from;
   for (const [k, entry] of series.entries()) {
     const { time, speedMs, dir } = entry;
+    if (entry.gustMs) {
+      for (const value of entry.gustMs) {
+        if (value >= 0 && value <= MAX_PLAUSIBLE_SPEED_MS) {
+          gusts.push(value);
+        }
+      }
+    }
     const valid = timed && time ? new Uint8Array(time.length) : undefined;
     for (let i = 0; i < speedMs.length; i++) {
       const speed = speedMs[i];
@@ -110,6 +119,22 @@ export function windProfile(
       profile.meanDirection = ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
       profile.deviation = (Math.sqrt(-2 * Math.log(r)) * 180) / Math.PI;
     }
+  }
+  if (gusts.length) {
+    gusts.sort((a, b) => a - b);
+    const quantile = (p: number) => {
+      const position = (gusts.length - 1) * p;
+      const i = Math.floor(position);
+      return gusts[i] + (position - i) * (gusts[Math.ceil(position)] - gusts[i]);
+    };
+    profile.gusts = {
+      count: gusts.length,
+      min: gusts[0],
+      lower: quantile(0.25),
+      median: quantile(0.5),
+      upper: quantile(0.75),
+      max: gusts[gusts.length - 1],
+    };
   }
   return profile;
 }

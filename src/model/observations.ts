@@ -61,6 +61,7 @@ export function selectTimeRange(series: Series[], range?: ObservationRange): Ser
       ...entry,
       time: select(time),
       speedMs: select(entry.speedMs),
+      ...(entry.gustMs ? { gustMs: select(entry.gustMs) } : {}),
       dir: select(entry.dir),
     };
   });

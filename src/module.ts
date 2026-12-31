@@ -46,6 +46,31 @@ export const plugin = new PanelPlugin<WindRoseOptions>(WindRosePanel)
         defaultValue: DEFAULT_OPTIONS.directionField,
         settings: { placeholderText: 'Auto-detect', noFieldsMessage: 'No fields found' },
       })
+      .addFieldNamePicker({
+        path: 'gustField',
+        name: 'Gust field (optional)',
+        category: [FIELDS],
+        description:
+          'Separate distribution of reported gusts from the same frame. Use the same input unit as speed. Clear to hide.',
+        defaultValue: DEFAULT_OPTIONS.gustField,
+        settings: { placeholderText: 'Off', noFieldsMessage: 'No fields found' },
+      })
+      .addFieldNamePicker({
+        path: 'gustDirectionField',
+        name: 'Gust direction field',
+        category: [FIELDS],
+        defaultValue: '',
+        description: 'Select the bearing reported for each peak in the same row. Never substitute mean wind direction.',
+        settings: { placeholderText: 'No direction', noFieldsMessage: 'No fields found' },
+      })
+      .addBooleanSwitch({
+        path: 'gustRose',
+        name: 'Gust rose',
+        category: [FIELDS],
+        defaultValue: false,
+        description:
+          'Count reports with their own direction. Each positive peak counts once, including simultaneous reports. Time weighting and ordinary wind statistics are disabled.',
+      })
       .addRadio({
         path: 'directionConvention',
         name: 'Direction convention',

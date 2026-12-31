@@ -7,6 +7,7 @@ import { sectorCenter } from '../model/direction';
 import type { CompassLabel, PlacedLabel, RingInput } from '../model/labels';
 import { layoutLabels } from '../model/labels';
 import type { Analysis } from '../model/pipeline';
+import { formatSpeed } from '../model/units';
 import { formatPercent } from '../model/ticks';
 import { labelFontPx } from './layout';
 import { useSafeTheme } from './theme';
@@ -377,6 +378,65 @@ const EmptyMessage: React.FC<EmptyMessageProps> = ({ cx, cy, radius, fontPx, mes
   </text>
 );
 
+function GustDistribution({
+  analysis,
+  width,
+  height,
+  theme,
+}: Pick<RoseProps, 'analysis' | 'width' | 'height'> & { theme: GrafanaTheme2 }) {
+  const g = analysis.profile?.gusts;
+  const mid = width / 2;
+  const y = height - 10;
+  if (!g) {
+    return (
+      <text x={mid} y={y} fill={theme.colors.text.secondary} textAnchor="middle" fontSize={11}>
+        No gust reports
+      </text>
+    );
+  }
+  const span = Math.min(width - 36, 340);
+  const x = (value: number) => mid - span / 2 + (span * value) / (g.max || 1);
+  const speed = (v: number) => formatSpeed(v, analysis.displayUnit === 'bft' ? 'm/s' : analysis.displayUnit);
+  const accent = theme.isDark ? '#ffbf69' : '#994500';
+  const median = 'Median ' + speed(g.median);
+  const peak = 'Max ' + speed(g.max);
+  const summary = width >= 275 ? 'Gusts · ' + median + ' · ' + peak : 'Gusts · ' + peak;
+  return (
+    <g data-testid="gust-distribution" role="img" aria-label={summary}>
+      <title>{`Gust reports · n=${g.count} · Min ${speed(g.min)} · Middle 50% ${speed(g.lower)} – ${speed(g.upper)} · ${median} · ${peak}`}</title>
+      <text x={mid} y={y - 14} textAnchor="middle" fill={theme.colors.text.primary} fontSize={11}>
+        {summary}
+      </text>
+      <line x1={x(0)} x2={x(g.max)} y1={y} y2={y} stroke={theme.colors.border.medium} />
+      <line x1={x(g.min)} x2={x(g.min)} y1={y - 3} y2={y + 3} stroke={theme.colors.text.secondary} />
+      <line x1={x(g.min)} x2={x(g.max)} y1={y} y2={y} stroke={theme.colors.text.secondary} />
+      <rect
+        x={x(g.lower)}
+        y={y - 4}
+        width={x(g.upper) - x(g.lower)}
+        height={8}
+        rx={2}
+        fill={accent}
+        fillOpacity={0.65}
+      />
+      <line
+        x1={x(g.median)}
+        x2={x(g.median)}
+        y1={y - 6}
+        y2={y + 6}
+        stroke={theme.colors.text.primary}
+        strokeWidth={2}
+      />
+      <path
+        d="M0 -5L5 0L0 5L-5 0Z"
+        transform={`translate(${x(g.max)} ${y})`}
+        fill={accent}
+        stroke={theme.colors.background.primary}
+      />
+    </g>
+  );
+}
+
 export const Rose: React.FC<RoseProps> = ({
   analysis,
   colors,
@@ -396,8 +456,15 @@ export const Rose: React.FC<RoseProps> = ({
   const showCalm = options.calmDisplay === 'center' && hasData;
 
   const profile = analysis.profile;
-  const header = profile?.spanMs && width >= 135 && height >= 135 ? 23 : 0;
-  const { cx, cy: middle, radius, inner, fontPx } = computeGeometry(width, height - header, theme, showCalm);
+  const header = (options.gustRose || profile?.spanMs) && width >= 135 && height >= 135 ? 23 : 0;
+  const gustHeight = !options.gustRose && options.gustField && width >= 160 && height >= 185 ? 40 : 0;
+  const {
+    cx,
+    cy: middle,
+    radius,
+    inner,
+    fontPx,
+  } = computeGeometry(width, height - header - gustHeight, theme, showCalm);
   const cy = middle + header;
   const coverage = profile?.coverage;
   const mean = options.showMeanDirection ? profile?.meanDirection : undefined;
@@ -416,6 +483,30 @@ export const Rose: React.FC<RoseProps> = ({
   const caption = details.slice(0, width >= 320 ? 4 : width >= 230 ? 3 : width >= 180 ? 2 : 1);
   if (width < 180) {
     caption[0] = coverageLabel;
+  }
+  if (options.gustRose && !hasData) {
+    const message = analysis.summary!.valid ? 'No directed gusts' : 'No valid gusts';
+    return (
+      <svg
+        ref={svgRef}
+        width={width}
+        height={height}
+        data-testid="windrose-svg"
+        style={{ display: 'block', fontFamily: theme.typography.fontFamily }}
+      >
+        <text
+          x={width / 2}
+          y={height / 2}
+          textAnchor="middle"
+          dominantBaseline="central"
+          fontSize={Math.min(13, width / 10)}
+          fill={theme.colors.text.secondary}
+          data-testid="windrose-empty"
+        >
+          {message}
+        </text>
+      </svg>
+    );
   }
   const scale = analysis.scale;
   const radiusOf = (pct: number) => sectorRadius(pct, scale.max, inner, radius, options.radialMode);
@@ -457,7 +548,23 @@ export const Rose: React.FC<RoseProps> = ({
       data-testid="windrose-svg"
       style={{ display: 'block', fontFamily: theme.typography.fontFamily }}
     >
-      {header > 0 && (
+      {gustHeight > 0 && <GustDistribution theme={theme} width={width} height={height} analysis={analysis} />}
+      {header > 0 && options.gustRose && (
+        <text x={cx} y={15} textAnchor="middle" fontSize={11} fill={primaryText}>
+          <title>
+            {'Percent of directed gust reports · ' +
+              (analysis.summary!.rows - analysis.summary!.sectored) +
+              ' rows excluded'}
+          </title>
+          {width < 230 ? 'Gusts' : 'Directed gust reports'} · n={analysis.summary!.sectored}/{analysis.summary!.valid}
+          {width >= 340 && analysis.summary!.invalidSpeed > 0 && (
+            <tspan fill={theme.isDark ? '#ffbf69' : '#994500'}>
+              {' · Invalid speeds ' + analysis.summary!.invalidSpeed}
+            </tspan>
+          )}
+        </text>
+      )}
+      {header > 0 && !options.gustRose && (
         <text
           data-testid="windrose-coverage"
           x={cx}

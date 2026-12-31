@@ -69,6 +69,37 @@ produce a 202.5° mean while retaining both sectors. Exactly opposing winds
 have no mean line. The mean is independent of wind speed and follows the
 selected sample or time weighting.
 
+## Gust rose
+
+Select **Fields → Gust field (optional)** and **Gust direction field**,
+then enable **Gust rose**. Supply one row per report, with the peak and
+its own bearing in degrees in the same frame. Multiple rows at the same
+time are retained. The rose counts positive speeds with valid bearings
+(0–360°). Each sector shows a percentage of all included reports.
+No time weighting, nearest-time join or ordinary wind direction is used.
+The heading shows directed reports / valid speed reports. Hover for excluded rows. Wide roses flag invalid or missing speeds in the header.
+Beaufort defaults switch to equal speed classes for peaks. Set class
+widths to suit the input range. Remove duplicated deliveries upstream.
+Reports of interval maxima describe maxima per interval, not all gust
+events. Keep reporting intervals and station definitions comparable.
+
+## Optional gust distribution on the ordinary wind rose
+
+Select **Fields → Gust field (optional)** for reports in the same frame as
+wind speed and direction. Leave it empty to hide the strip. Use the same input
+units, or select Auto and assign the correct Grafana units to each field.
+The strip shows the sample minimum to maximum. The shaded box contains the
+middle 50%, the vertical tick is the median and the diamond is the maximum.
+Hover for counts and values. The strip starts at zero and scales to the
+observed maximum. Compare absolute values using the labels.
+
+Each valid gust report in the selected rows counts once, including zero.
+The sample quantiles use linear interpolation. Missing reports, negatives
+and speeds above 150 m/s are omitted. The strip uses m/s when the rose is
+in Beaufort. Gusts never set a sector bearing or change sector frequencies.
+Use comparable reporting intervals. For example, [Open-Meteo](https://open-meteo.com/en/docs)
+reports the maximum of the preceding hour in its hourly gust field.
+
 ## Installation
 
 Build with Node.js 24.5 or later:

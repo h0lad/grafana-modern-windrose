@@ -20,6 +20,7 @@ export type DisplayNameFn = (field: Field, frame: DataFrame, frames: DataFrame[]
 export interface Series {
   name: string;
   speedMs: Float64Array;
+  gustMs?: Float64Array;
   dir: Float64Array;
   time?: Float64Array;
   unit: SpeedUnit;
@@ -53,7 +54,7 @@ interface FrameInfo {
 }
 
 type ExtractionOptions = Pick<WindRoseOptions, 'speedField' | 'directionField' | 'inputUnit' | 'seriesMode'> &
-  Partial<Pick<WindRoseOptions, 'timeField'>>;
+  Partial<Pick<WindRoseOptions, 'timeField' | 'gustField' | 'gustDirectionField' | 'gustRose'>>;
 
 function isVectorLike(values: unknown): values is VectorLike {
   const candidate = values as Partial<VectorLike> | null;
@@ -137,6 +138,13 @@ function findExplicit(info: FrameInfo, selectedName: string): Field | undefined 
   );
 }
 
+function uniqueGustField(info: FrameInfo, name: string): Field | undefined {
+  const matches = info.frame.fields.filter(
+    (field) => isUsableField(field) && name && (field.name === name || info.names.get(field) === name)
+  );
+  return matches.length === 1 ? matches[0] : undefined;
+}
+
 function looksNumeric(field: Field): boolean {
   const values = valuesOf(field);
   const probeLength = Math.min(values.length, NUMERIC_PROBE_LIMIT);
@@ -168,8 +176,8 @@ function hasSpeedUnit(field: Field): boolean {
   return isVelocityUnitId(unit) || unitFromFieldUnit(unit) !== undefined;
 }
 
-function autoDirection(info: FrameInfo): Field | undefined {
-  const fields = info.frame.fields.filter((field) => field !== info.time && isUsableField(field));
+function autoDirection(info: FrameInfo, excluded?: Field): Field | undefined {
+  const fields = info.frame.fields.filter((field) => field !== info.time && field !== excluded && isUsableField(field));
 
   return (
     fields.find((field) => hasDegreeUnit(field) && isNumberField(field)) ??
@@ -178,12 +186,14 @@ function autoDirection(info: FrameInfo): Field | undefined {
   );
 }
 
-function autoSpeed(info: FrameInfo, direction: Field | undefined): Field | undefined {
+function autoSpeed(info: FrameInfo, direction: Field | undefined, gust?: Field, bearing?: Field): Field | undefined {
   const fields = info.frame.fields.filter(
     (field) =>
       field !== info.time &&
       isUsableField(field) &&
       field !== direction &&
+      field !== gust &&
+      field !== bearing &&
       !isDirectionLike(field, String(info.names.get(field)))
   );
   const numberFieldsWithUnit = fields.filter((field) => hasSpeedUnit(field) && isNumberField(field));
@@ -291,8 +301,11 @@ function resolveFields(infos: FrameInfo[], options: ExtractionOptions, result: E
   }
 
   for (const info of infos) {
-    info.dir = explicitDirectionFound ? findExplicit(info, options.directionField) : autoDirection(info);
-    info.speed = explicitSpeedFound ? findExplicit(info, options.speedField) : autoSpeed(info, info.dir);
+    const bearing = findExplicit(info, options.gustDirectionField ?? '');
+    info.dir = explicitDirectionFound ? findExplicit(info, options.directionField) : autoDirection(info, bearing);
+    info.speed = explicitSpeedFound
+      ? findExplicit(info, options.speedField)
+      : autoSpeed(info, info.dir, findExplicit(info, options.gustField ?? ''), bearing);
 
     if (info.speed && info.speed === info.dir) {
       info.speed = undefined;
@@ -454,7 +467,7 @@ export function extractSeries(
     result.warnings.push(`Could not find the time field "${options.timeField}". Using auto-detection instead.`);
   }
   result.candidates.all = candidateFieldNames(infos);
-  resolveFields(infos, options, result);
+
   const unitNotes = new Set<string>();
   const appendSeries = (
     name: string,
@@ -483,6 +496,38 @@ export function extractSeries(
     result.series.push({ name, speedMs, dir, time, unit: resolution.unit });
   };
 
+  if (options.gustRose) {
+    for (const info of infos) {
+      const gust = uniqueGustField(info, options.gustField!);
+      const bearing = uniqueGustField(info, options.gustDirectionField!);
+      if (
+        !gust ||
+        !bearing ||
+        gust === bearing ||
+        gust === info.time ||
+        bearing === info.time ||
+        bearing === findExplicit(info, options.directionField) ||
+        gust === findExplicit(info, options.speedField)
+      ) {
+        continue;
+      }
+      const length = fieldLength(gust);
+      const angles = column(bearing, length, (value) => {
+        const angle = numOrNaN(value);
+        return angle >= 0 && angle <= 360 ? angle : NaN;
+      });
+      appendSeries(info.names.get(gust)!, gust, column(gust, length, numOrNaN), angles, timeColumn(info.time, length));
+    }
+    if (!result.series.length) {
+      result.status = 'no-fields';
+      result.message = 'Select separate, uniquely named gust speed and gust direction fields in the same frame.';
+    }
+    result.notes.push(...unitNotes);
+    result.speedFieldName = options.gustField;
+    result.directionFieldName = options.gustDirectionField;
+    return result;
+  }
+  resolveFields(infos, options, result);
   for (const info of infos) {
     if (!info.speed || !info.dir) {
       continue;
@@ -490,6 +535,14 @@ export function extractSeries(
 
     const samples = joinedSamples(info, info.speed, info.dir, result);
     appendSeries(info.names.get(info.speed)!, info.speed, samples.speedVals, samples.dirVals, samples.time);
+    if (options.gustField) {
+      const gust = findExplicit(info, options.gustField);
+      if (gust && gust !== info.speed && gust !== info.dir && gust !== info.time) {
+        const entry = result.series[result.series.length - 1];
+        const unit = options.inputUnit === 'auto' ? (unitFromFieldUnit(gust.config?.unit) ?? entry.unit) : entry.unit;
+        entry.gustMs = column(gust, entry.speedMs.length, (value) => toMs(numOrNaN(value), unit));
+      }
+    }
   }
 
   const joinNotes = new Set<string>();
