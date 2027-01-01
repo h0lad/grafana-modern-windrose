@@ -12,23 +12,22 @@ Wind rose panel for Grafana 10.4 and later.
 
 | Setting | Options |
 | ------- | ------- |
-| Fields | Auto-detect speed and direction or pick them yourself |
-| Units | m/s km/h kn mph or Beaufort |
-| Direction | From or to. Compass labels in English or German |
-| Classes | Beaufort up to Bft 12 your own breaks or equal width classes |
-| Colors | Blue the field color scheme a custom ramp or speed and Beaufort limits with steps or an Oklab gradient |
-| Weighting | Count samples or weight by elapsed time with an optional gap limit |
-| Calm | Threshold (0.5 m/s by default) shown in the center or excluded |
-| Layout | Sector count radial maximum ring label angle and legend position |
+| Fields | Auto-detect, or pick speed and direction fields |
+| Units | m/s, km/h, kn, mph, Beaufort |
+| Direction | From or to, compass labels in English or German |
+| Classes | Beaufort to Bft 12, your own breaks, equal width |
+| Colors | Blue, field color scheme, custom ramp, speed or Beaufort limits with steps or an Oklab gradient |
+| Weighting | Samples or elapsed time, optional gap limit |
+| Calm | Threshold (0.5 m/s), shown in center or excluded |
+| Layout | Sectors, radial max, ring label angle, legend position |
 | Statistics | Off by default |
 
-Under **Legend and colors** turn on **Show statistics** for wind statistics or
-**Show notes and warnings** for diagnostics. If the legend is hidden notes show
+Statistics and notes live under **Legend and colors**. Hidden legend puts notes
 below the rose. Panel errors always show.
 
 ## Data format
 
-The panel needs one speed field and one direction field.
+One speed field and one direction field.
 
 ```csv
 time,speed,direction
@@ -36,97 +35,81 @@ time,speed,direction
 2026-12-18T12:01:00Z,5.1,230
 ```
 
-Directions are degrees clockwise from true north. Set units and the direction
-convention in the panel settings.
+Directions are degrees clockwise from true north. Set units and direction
+convention in the panel.
 
 ## Time range
 
-The Grafana time picker filters the rose percentages and statistics together.
-Use **Fields > Observation time field** when a table has several clocks.
-Auto-detection prefers `valid_time` then Grafana time fields then `time` or
-`timestamp`. Timestamps are epoch milliseconds or ISO strings. Rows outside the
-range are dropped including future forecasts. Without timestamps the panel
-only sees the rows the query returned. Use a range aware query and remove panel
-time overrides so the dashboard picker works.
+The time picker filters rose, percentages, and statistics together. Use
+**Fields > Observation time field** for tables with several clocks.
+Auto-detection prefers `valid_time`, then Grafana time fields, then `time` or
+`timestamp`. Epoch milliseconds or ISO strings. Out of range rows are dropped,
+including forecasts. No timestamps means only query rows count. Use a range
+query and no panel time override.
 
 ## Reading the rose
 
-The default **Area** scale makes each segment area proportional to its share
-even with a calm center. **Radius** gives evenly spaced rings and is easier to
-read. Set the same **Radial axis maximum** on panels you want to compare. A
-triangle marks a sector over that limit and the tooltip keeps the real
-percentage.
+**Area** (default) scales each segment by its share, even with a calm center.
+**Radius** gives even rings. Match **Radial axis maximum** to compare panels. A
+triangle marks sectors over the limit, the tooltip keeps the real percentage.
 
-**Coverage** estimates how much of the window has usable data. One observation
-covers at most one median sample interval and stops at the next timestamp the
-window end or a shorter gap limit. Overlapping stations count once. Calm
-readings need no direction. The estimate assumes a steady cadence so heavy
-downsampling can fool it. Fewer than three timestamps in a series means the
-cadence is unknown. Amber marks unknown coverage or coverage under 80%. Hover
-the header for sample age and exclusions.
+**Coverage** estimates usable data in the window. Each observation covers at
+most one median interval, cut at the next timestamp, window end, or gap limit.
+Overlapping stations count once. Calm samples need no direction. A steady
+cadence is assumed, so downsampling fools it. Under three timestamps means
+unknown cadence. Amber means unknown or below 80%. Hover the header for age and
+exclusions.
 
-Enable **Circular mean direction** to draw a dashed line for the mean of non
-calm samples and to show the resultant length R. R is near 1 when bearings
-agree and near 0 when they cancel. Equal south and southwest winds give a mean
-of 202.5 degrees without hiding either sector. Exactly opposing winds have no
-mean line. The mean ignores wind speed and follows the sample or time
-weighting.
+**Circular mean direction** draws a dashed mean line and shows resultant length
+R. R near 1 means agreeing bearings, near 0 canceling. South plus southwest
+gives 202.5 degrees, both sectors kept. Opposing winds have no line. Ignores
+speed, follows the weighting.
 
 ## Gust rose
 
-Pick **Fields > Gust field** and **Gust direction field** then enable **Gust
-rose**. Give one row per report with the peak and its own bearing in degrees in
-the same frame. Several rows may share a timestamp. The rose counts positive
-speeds with valid bearings and shows each sector as a share of all included
-reports. There is no time weighting no nearest time join and no use of ordinary
-wind direction. The header shows directed reports and valid speed reports.
-Hover to see excluded rows. Invalid or missing speeds are flagged in the
-header. Beaufort defaults to equal speed classes for peaks so fit the class
-widths to your input. Fix duplicate deliveries upstream. An interval maximum
-only describes that interval so keep reporting intervals and stations
-comparable.
+Set **Fields > Gust field** and **Gust direction field**, then enable **Gust
+rose**. One row per report, peak and bearing in the same frame. Repeated
+timestamps are kept. Counts positive speeds with valid bearings, sectors are
+shares of included reports. No time weighting, no join, no ordinary direction.
+Header shows directed and valid speed reports. Hover for exclusions. Invalid
+speeds are flagged in the header. Beaufort defaults to equal speed classes, so
+fit the widths yourself. Deduplicate upstream. An interval maximum describes
+only its interval, so keep intervals and stations comparable.
 
 ## Gust distribution
 
-Set **Fields > Gust field** for reports in the same frame as wind speed and
-direction. Leave it empty to hide the strip. Use the same input units or pick
-Auto and give each field the right Grafana unit. The strip spans the sample
-minimum to maximum. The box holds the middle 50% the tick is the median and the
-diamond is the maximum. Hover for counts and values. It starts at zero and
-scales to the observed maximum. Compare absolute values from the labels.
+**Fields > Gust field** adds a strip, empty hides it. Same units, or Auto with
+per field Grafana units. The strip spans min to max. Box is the middle 50%, tick
+is the median, diamond is the max. Hover for counts and values. Starts at zero,
+scaled to the observed max. Read absolute values from the labels.
 
-Each valid gust report counts once including zero. Quantiles use linear
-interpolation. Missing values negatives and speeds over 150 m/s are dropped.
-The strip uses m/s when the rose shows Beaufort. Gusts never set a sector
-bearing or change sector frequencies. Keep reporting intervals comparable. For
-example Open-Meteo hourly gusts are the maximum of the preceding hour.
+Each valid report counts once, zero included. Quantiles use linear
+interpolation. Missing, negative, and over 150 m/s values are dropped. Uses m/s
+in Beaufort mode. Gusts never set a bearing or sector counts. Keep intervals
+comparable, e.g. Open-Meteo hourly gusts are the preceding hour maximum.
 
-## Installation
+## Install
 
-Build with Node.js 24.5 or later.
+Node 24.5 or later.
 
 ```sh
 npm ci && npm run build
 ```
 
-Copy `dist/` to `<Grafana plugin directory>/grafana-windrose/`.
+Copy `dist/` to `<Grafana plugin directory>/grafana-windrose/`. Set
+`GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS=grafana-windrose`, restart Grafana,
+and select **Wind Rose**.
 
-Then set `GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS=grafana-windrose` and
-restart Grafana. Select **Wind Rose**.
-
-Coming from `homelab-windrose-panel`? Rename it to `grafana-windrose` in the
-unsigned plugin list the plugin directory and the dashboard panel identifiers
-(`type` or `vizConfig.group`). Keep your panel options and the other plugins in
-the list. The ID matches this repository name.
+Renaming from `homelab-windrose-panel` means changing the ID in the unsigned
+plugin list, the plugin directory, and the panel `type` or `vizConfig.group`.
+Keep your options and other plugin entries.
 
 ## License
 
-[AGPL-3.0-only](LICENSE). Grafana scaffolding is
-[Apache-2.0](LICENSES/Apache-2.0.txt).
+AGPL-3.0-only, see [LICENSE](LICENSE). Grafana scaffolding is Apache-2.0, see
+[LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt).
 
 ## LLM usage
 
-The plugin lived in my private Git and ran my weather station for a while. Most
-of it is hand written. I used LLMs to clean up code style to build an edge case
-fuzzer that found a few bugs and to set up testing against older Grafana
-versions.
+Mostly hand written. LLMs polished code style, built an edge case fuzzer that
+found a few bugs, and set up testing across older Grafana versions.
